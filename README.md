@@ -156,7 +156,7 @@ The collection holds its variables (`baseUrl`, `host`, `otherHost`, `player`, `p
 
 ## Demo accounts
 
-All demo accounts share one password: `admin1234`
+All demo accounts share one password: `User1234`
 
 | school_id | Role |
 |---|---|
@@ -164,3 +164,4 @@ All demo accounts share one password: `admin1234`
 | 2099-0002 | PLAYER |
 | 2099-0003 | HOST |
 | 2099-0004 | PLAYER |
+| 2099-0005 | ADMIN

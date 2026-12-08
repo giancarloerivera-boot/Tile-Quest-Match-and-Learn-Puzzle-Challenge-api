@@ -1,6 +1,6 @@
 // A database rule was broken -> what the client should hear.
-// The key is the constraint name from YOUR migration. PostgreSQL names a
-// foreign key "<table>_<column>_fkey" when the migration does not name it.
+// The key is the constraint name. PostgreSQL names a UNIQUE column "<table>_<column>_key"
+// and a foreign key "<table>_<column>_fkey" when the migration does not name it.
 // A constraint that is not listed here still answers 409, with the code CONFLICT.
 module.exports = {
   uq_seat_nickname: {
@@ -17,5 +17,15 @@ module.exports = {
     status: 409,
     code: 'LEVEL_IN_USE',
     message: 'This level is used by a game and cannot be deleted.',
+  },
+  users_school_id_key: {
+    status: 409,
+    code: 'SCHOOL_ID_TAKEN',
+    message: 'An account with that school ID already exists.',
+  },
+  users_email_key: {
+    status: 409,
+    code: 'EMAIL_TAKEN',
+    message: 'An account with that email already exists.',
   },
 };
