@@ -1,6 +1,6 @@
 # Tile-Quest-Match-and-Learn-Puzzle-Challenge API
 
-Backend API for **Tile-Quest-Match-and-Learn-Puzzle-Challenge**, a tournament game for the SorSU Bulan Campus library.
+Backend API for **Tile-Quest-Match-and-Learn-Puzzle-Challenge**, a tournament game for the SorSU Bulan Campus library.  
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
 - Developer: Gian Carlo D. Erivera (giancarloerivera-boot), BSCS 3-1
@@ -21,7 +21,7 @@ This is my own build of my group's game concept. Every commit in this repository
 
 ## Setup
 
-```
+```bash
 git clone https://github.com/giancarloerivera-boot/Tile-Quest-Match-and-Learn-Puzzle-Challenge-api.git
 cd Tile-Quest-Match-and-Learn-Puzzle-Challenge-api
 npm install
@@ -29,8 +29,8 @@ npm install
 
 Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD`.
 
-```
-npm run db:create     (first time only)
+```bash
+npm run db:create
 npm run db:migrate
 npm run db:seed
 npm run db:check
@@ -54,21 +54,22 @@ The API listens on `http://localhost:3001/api/v1`. Open `/health` to check that 
 
 ## Who is calling
 
-This build has no login screen. A caller names a school account in the `X-Demo-User` header (the account's `school_id`). The API looks that account up in the `users` table and uses its role (`HOST`, `PLAYER` or `ADMIN`). The Library Game Hub uses the `X-Hub-Key` header instead.
+Users must register or log in before accessing protected account and game endpoints.
+
+A user registers through `POST /auth/register` and logs in through `POST /auth/login`. After a successful login, the API returns a JSON Web Token (JWT). The user must include this token in the `Authorization` header when accessing protected endpoints.
+
+The authorization header format is:
+
+`Authorization: Bearer <token>`
+
+The API verifies the token and identifies the user and their role (`HOST`, `PLAYER` or `ADMIN`). A client cannot choose its own role during registration because new accounts are always assigned the `PLAYER` role.
+
+The Library Game Hub uses the `X-Hub-Key` header instead.
 
 | Header | Value | Used by |
 |---|---|---|
-| X-Demo-User | a `school_id` from the `users` table | hosts and players |
-| X-Hub-Key | the value of `HUB_API_KEY` | the Library Game Hub |
-
-The seed data adds four test accounts:
-
-| school_id | Role |
-|---|---|
-| 2099-0001 | HOST |
-| 2099-0002 | PLAYER |
-| 2099-0003 | HOST (a second host, for the "not the owner" cases) |
-| 2099-0004 | PLAYER (a second player, for the nickname cases) |
+| Authorization | Bearer token returned by login | Logged-in users |
+| X-Hub-Key | The value of `HUB_API_KEY` | The Library Game Hub |
 
 ## Endpoints (Hub Contract v1.2)
 
@@ -76,6 +77,11 @@ Base URL: `http://localhost:3001/api/v1`
 
 | Method | Path | Purpose | Who may call it | Success |
 |---|---|---|---|---|
+| POST | /auth/register | Register a new account | anyone | 201 |
+| POST | /auth/login | Log in and receive a JWT | anyone | 200 |
+| GET | /auth/me | Get the currently authenticated account | any logged-in account | 200 |
+| GET | /users | List all accounts without password hashes | ADMIN | 200 |
+| PATCH | /users/:id/role | Change an account's role | ADMIN | 200 |
 | GET | /health | Is the API up and can it reach the database? | anyone | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | anyone | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | the Hub | 200 (401 without the key, 400 for a wrong `?since=`) |
@@ -100,11 +106,11 @@ Every error uses one shape, with a code and a message. A response never shows a 
 | Status | When | Example codes |
 |---|---|---|
 | 400 | A body field or a URL value breaks a rule. The message names the field | VALIDATION_FAILED |
-| 401 | No caller, or an unknown caller. The Hub key is missing or wrong | AUTH_REQUIRED, HUB_KEY_REQUIRED |
+| 401 | Missing, invalid or expired authentication token; the Hub key is missing or wrong | AUTH_REQUIRED, INVALID_TOKEN, HUB_KEY_REQUIRED |
 | 403 | The caller's role is not allowed, or the row belongs to another host | FORBIDDEN |
-| 404 | The level or the game does not exist | LEVEL_NOT_FOUND, SESSION_NOT_FOUND |
-| 409 | The request conflicts with the current state | SESSION_ENDED, SESSION_FULL, NICKNAME_TAKEN, LEVEL_IN_USE |
-
+| 404 | The level, game or account does not exist | LEVEL_NOT_FOUND, SESSION_NOT_FOUND, USER_NOT_FOUND |
+| 409 | The request conflicts with the current state | SCHOOL_ID_TAKEN, CANNOT_CHANGE_OWN_ROLE, SESSION_ENDED, SESSION_FULL, NICKNAME_TAKEN, LEVEL_IN_USE |
+ 
 ## Rules of my game
 
 - A host owns the levels they create. Another host cannot read, change or delete them (403).
@@ -114,10 +120,12 @@ Every error uses one shape, with a code and a message. A response never shows a 
 - A nickname is unique inside one game. A second player with the same nickname gets 409.
 - One account has one seat per game. Joining again returns the same seat with 200, with the same score.
 - A level that a game uses cannot be deleted (409).
+- New registrations always receive the PLAYER role. Only an ADMIN can change account roles.
+- An ADMIN cannot change their own role.
 
 ## What "completed" means in my game
 
-A player completed the game when they answered every question, even if some answers were wrong or timed out.  
+A player completed the game when they answered every question, even if some answers were wrong or timed out.
 
 ## Tables
 
@@ -135,13 +143,14 @@ A player completed the game when they answered every question, even if some answ
 
 ## Testing with Postman
 
-The collection is in the `postman` folder: **Tile Quest API - Week 11**, with 28 requests.
+The collection is in the `postman` folder: **Tile-Quest-API.postman_collection.json**.
 
 1. Start the API with `npm run dev`.
 2. In Postman, click **Import** and choose the collection file from the `postman` folder.
-3. Open the collection, then **Run collection**, then **Run**. Every test must pass.
+3. Open the collection, check that `baseUrl` is set to `http://localhost:3001/api/v1`, then open **Run collection**.
+4. Click **Run** to execute the requests.
 
-The collection holds its variables (`baseUrl`, `host`, `otherHost`, `player`, `player2`). Each case checks the status code. Cases 1 to 13 cover the levels, cases 14 to 28 cover sessions and players.
+The collection contains the Log in, Accounts, Levels (Module 1), and Sessions and players (Module 2) folders. It includes authentication requests that save JWT tokens as collection variables. The tests check the expected status codes, account roles, and API responses.
 
 ## Database scripts
 
@@ -164,4 +173,4 @@ All demo accounts share one password: `User1234`
 | 2099-0002 | PLAYER |
 | 2099-0003 | HOST |
 | 2099-0004 | PLAYER |
-| 2099-0005 | ADMIN
+| 2099-0005 | ADMIN |
