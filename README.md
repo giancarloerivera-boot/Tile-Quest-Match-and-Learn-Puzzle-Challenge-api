@@ -153,3 +153,14 @@ The collection holds its variables (`baseUrl`, `host`, `otherHost`, `player`, `p
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Demo accounts
+
+All demo accounts share one password: `admin1234`
+
+| school_id | Role |
+|---|---|
+| 2099-0001 | HOST |
+| 2099-0002 | PLAYER |
+| 2099-0003 | HOST |
+| 2099-0004 | PLAYER |
