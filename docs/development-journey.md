@@ -22,7 +22,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Dates worked: Dec 9 · Time spent: 3 Hours
 - Goal: Add nested question and choice management, safe pagination and search, server-managed uploads, and a complete Question bank Postman workflow.
 - What I built: Offset pagination and the shared `{ data, meta }` response envelope. Allow-listed sorting and search for level lists. Nested question CRUD under `/levels/:id/questions`, including choices and server-assigned positions. A unique database constraint for each level/position and exactly one correct choice per question. Upload support for level covers through `PUT /levels/:id/cover`, with PNG/JPEG and 1 MB limits. `GET /levels/:id?include=questions` for eager-loaded question and choice data.
-- Evidence: feature/question-bank · Question bank API routes and Postman collection
+- Evidence: https://github.com/giancarloerivera-boot/Tile-Quest-Match-and-Learn-Puzzle-Challenge-api/pull/7 · 900595f · 16c34e0 · 978a449 · ac35450
 - Problem I hit: Question updates could replace choices while leaving the database inconsistent if the transaction failed.
 - How I solved it: I used a Sequelize transaction around question and choice writes and passed the transaction to every create, update, delete and lookup call. Choice replacement deletes and recreates the choices inside that same transaction.
 - Decision I made and why: Questions cannot change after a level is used by a game, because changing the frozen question set would change gameplay results. Other hosts receive 403 before nested question operations, and a missing question or level returns the existing 404 shape.
