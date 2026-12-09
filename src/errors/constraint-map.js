@@ -28,4 +28,9 @@ module.exports = {
     code: 'EMAIL_TAKEN',
     message: 'An account with that email already exists.',
   },
+    uq_question_level_position: {
+    status: 409,
+    code: 'POSITION_TAKEN',
+    message: 'Another request just added a question to this level. Try again.',
+  },
 };
