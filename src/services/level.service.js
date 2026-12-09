@@ -46,5 +46,11 @@ async function remove(id, user) {
     throw error;
   }
 }
+// Rule: only the owner (or an admin) may set a level's picture.
+async function setCover(id, filename, user) {
+  const level = await findOrFail(id);
+  if (!isOwner(level, user)) throw forbidden('This level belongs to another host.');
+  return levelRepository.update(level, { cover_picture: filename });
+}
 
-module.exports = { list, get, create, update, remove };
+module.exports = { list, get, create, update, remove, setCover };

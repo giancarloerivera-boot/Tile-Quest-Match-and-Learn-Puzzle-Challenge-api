@@ -1,3 +1,4 @@
+const fs = require('fs');
 const { matchedData } = require('express-validator');
 const levelService = require('../services/level.service');
 const { envelope } = require('../utils/paginate');
@@ -11,6 +12,7 @@ function toJson(level) {
     tile_count: level.tile_count,
     time_limit: level.time_limit,
     host_id: level.host_id,
+    cover_url: level.cover_picture ? `/uploads/covers/${level.cover_picture}` : null,
   };
 }
 
@@ -41,4 +43,16 @@ async function remove(req, res) {
   res.status(204).end();
 }
 
-module.exports = { list, get, create, update, remove };
+async function uploadCover(req, res) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  try {
+    const level = await levelService.setCover(id, req.file.filename, req.user);
+    res.status(200).json(toJson(level));
+  } catch (error) {
+    // The file is already on disk when the rules say no. Do not keep a picture nobody may own.
+    await fs.promises.unlink(req.file.path).catch(() => {});
+    throw error;
+  }
+}
+
+module.exports = { list, get, create, update, remove, uploadCover };
