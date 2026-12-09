@@ -1,4 +1,5 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
+const { pageRules, sortRules } = require('./list.validator');
 
 const idParam = param('id')
   .isInt({ min: 1 }).withMessage('id must be a positive whole number')
@@ -27,7 +28,16 @@ const timeLimit = () => body('time_limit')               // time_limit INTEGER, 
   .isInt({ min: 10, max: 3600 }).withMessage('time_limit must be a whole number of seconds from 10 to 3600')
   .toInt();
 
-const createRules = [levelNumber(), difficulty(), tileCount(), timeLimit()];
+// ?page, ?limit, ?sort, ?order and ?q. sort may only name a column from this list.
+const listRules = [
+  ...pageRules,
+  ...sortRules(['level_id', 'level_number', 'difficulty', 'tile_count', 'time_limit']),
+  query('q').optional().isString().withMessage('q must be text')
+    .bail()
+    .trim()
+    .isLength({ max: 50 }).withMessage('q must be at most 50 characters long'),
+];
+  const createRules = [levelNumber(), difficulty(), tileCount(), timeLimit()];
 
 // PATCH changes only what is sent: every field is optional, but not all of them at once.
 const updateRules = [
@@ -46,4 +56,4 @@ const updateRules = [
   }),
 ];
 
-module.exports = { idParam, createRules, updateRules };
+module.exports = { idParam, listRules, createRules, updateRules };

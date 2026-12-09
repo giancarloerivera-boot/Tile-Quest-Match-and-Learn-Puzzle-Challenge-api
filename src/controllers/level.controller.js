@@ -1,5 +1,6 @@
 const { matchedData } = require('express-validator');
 const levelService = require('../services/level.service');
+const { envelope } = require('../utils/paginate');
 
 // What a client is allowed to see of a level.
 function toJson(level) {
@@ -14,8 +15,9 @@ function toJson(level) {
 }
 
 async function list(req, res) {
-  const levels = await levelService.list(req.user);
-  res.status(200).json(levels.map(toJson));
+  const { page = 1, limit = 10, sort, order, q } = matchedData(req, { locations: ['query'] });
+  const { rows, count } = await levelService.list(req.user, { page, limit, sort, order, q });
+  res.status(200).json(envelope(rows.map(toJson), count, { page, limit }));
 }
 async function get(req, res) {
   const { id } = matchedData(req);

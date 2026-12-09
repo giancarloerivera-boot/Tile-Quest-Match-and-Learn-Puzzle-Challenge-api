@@ -11,10 +11,11 @@ function isOwner(level, user) {
 }
 
 // Rule: a host sees their own levels. An admin sees every level.
-function list(user) {
-  return user.role === 'ADMIN'
-    ? levelRepository.findAll()
-    : levelRepository.findAllByHost(user.user_id);
+function list(user, options) {
+  return levelRepository.search({
+    ...options,
+    hostId: user.role === 'ADMIN' ? null : user.user_id,
+  });
 }
 // Rule: a level can be read only by its owner or an admin.
 async function get(id, user) {
