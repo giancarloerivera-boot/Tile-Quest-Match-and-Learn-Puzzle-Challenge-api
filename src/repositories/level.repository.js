@@ -17,6 +17,17 @@ function search({ hostId, q, sort = 'level_id', order = 'asc', page, limit }) {
 function findById(id) {
   return Level.findByPk(id); // a row, or null
 }
+function findByIdWithQuestions(id) {
+  const { Question, Choice } = require('../models');
+  return Level.findByPk(id, {
+    include: [{
+      model: Question,
+      as: 'questions',
+      include: [{ model: Choice, as: 'choices' }],
+      order: [['position', 'ASC'], [{ model: Choice, as: 'choices' }, 'choice_id', 'ASC']],
+    }],
+  });
+}
 function create(data) {
   return Level.create(data);
 }
@@ -27,4 +38,4 @@ function remove(level) {
   return level.destroy();
 }
 
-module.exports = { search, findById, create, update, remove };
+module.exports = { search, findById, findByIdWithQuestions, create, update, remove };

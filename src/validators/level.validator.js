@@ -11,6 +11,11 @@ const levelNumber = () => body('level_number')          // level_number INTEGER 
   .isInt({ min: 1, max: 1000 }).withMessage('level_number must be a whole number from 1 to 1000')
   .toInt();
 
+const includeRules = query('include')
+  .optional()
+  .isIn(['questions'])
+  .withMessage('include must be: questions');
+
 const difficulty = () => body('difficulty')              // difficulty VARCHAR(50) DEFAULT 'Easy'
   .optional()
   .isString().withMessage('difficulty must be text')
@@ -56,4 +61,4 @@ const updateRules = [
   }),
 ];
 
-module.exports = { idParam, listRules, createRules, updateRules };
+module.exports = { idParam, includeRules, listRules, createRules, updateRules };

@@ -18,9 +18,13 @@ function list(user, options) {
   });
 }
 // Rule: a level can be read only by its owner or an admin.
-async function get(id, user) {
+async function get(id, user, options = {}) {
   const level = await findOrFail(id);
   if (!isOwner(level, user)) throw forbidden('This level belongs to another host.');
+  if (options.include === 'questions') {
+    const included = await levelRepository.findByIdWithQuestions(id);
+    return included;
+  }
   return level;
 }
 // Rule: the owner is the caller. A client can never choose host_id.
