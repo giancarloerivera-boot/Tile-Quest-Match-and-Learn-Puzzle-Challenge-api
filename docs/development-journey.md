@@ -9,7 +9,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Dates worked: Dec 7 to Dec 8 · Time spent: 10 Hours
 - Goal: Let people register and log in, so the API knows who is calling and what role they have, instead of trusting an X-Demo-User header.
 - What I built: A password_hash column on users and a seeder that gives the demo accounts a bcrypt hash. Validators for register, login and changing a role. An auth service, controller and routes for POST /auth/register, POST /auth/login and GET /auth/me. Admin routes GET /users and PATCH /users/:id/role. A demo admin account. A new Postman collection with login tokens (53 requests) that replaces the Week 11 one.
-- Evidence: [pull request link] · [hash 1] · [hash 2] · [hash 3]
+- Evidence: https://github.com/giancarloerivera-boot/Tile-Quest-Match-and-Learn-Puzzle-Challenge-api/pull/5 and https://github.com/giancarloerivera-boot/Tile-Quest-Match-and-Learn-Puzzle-Challenge-api/pull/6 · e64b382 · 2706a09 · 0d4ecfd
 - Problem I hit: The password seeder failed with "Illegal arguments: string, undefined". bcrypt was being given undefined as its number of rounds.
 - How I solved it: I read the error and saw it came from bcrypt, so I checked where the number of rounds comes from. The kit's password.js reads env.bcryptRounds, but my src/config/env.js did not export it. I asked my AI assistant, which pointed me to env.js. I added bcryptRounds, jwt (secret and expiresIn) and corsOrigins to env.js, and added JWT_SECRET and CORS_ORIGINS to the required keys. Then the seeder ran, and I checked in pgAdmin that every account had a hash starting with $2b$10$.
 - Decision I made and why: Register never reads a role from the request. The validator has no rule for role, and the controller only uses fields that passed a rule, so a client cannot make itself an ADMIN. The cost is that every promotion has to be done by an admin. I also limited passwords to 72 bytes, because bcrypt only reads the first 72.
@@ -18,6 +18,16 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 
 ## M2 · The question bank
+
+- Dates worked: Dec 9 · Time spent: 3 Hours
+- Goal: Add nested question and choice management, safe pagination and search, server-managed uploads, and a complete Question bank Postman workflow.
+- What I built: Offset pagination and the shared `{ data, meta }` response envelope. Allow-listed sorting and search for level lists. Nested question CRUD under `/levels/:id/questions`, including choices and server-assigned positions. A unique database constraint for each level/position and exactly one correct choice per question. Upload support for level covers through `PUT /levels/:id/cover`, with PNG/JPEG and 1 MB limits. `GET /levels/:id?include=questions` for eager-loaded question and choice data.
+- Evidence: feature/question-bank · Question bank API routes and Postman collection
+- Problem I hit: Question updates could replace choices while leaving the database inconsistent if the transaction failed.
+- How I solved it: I used a Sequelize transaction around question and choice writes and passed the transaction to every create, update, delete and lookup call. Choice replacement deletes and recreates the choices inside that same transaction.
+- Decision I made and why: Questions cannot change after a level is used by a game, because changing the frozen question set would change gameplay results. Other hosts receive 403 before nested question operations, and a missing question or level returns the existing 404 shape.
+- Changes to my design set: Added `question` and `choice` tables, `position` and `cover_picture` columns, and one-correct-choice plus level-position constraints.
+- What I would explain to a classmate: Offset pagination is `offset = (page - 1) * limit`, sort names come only from an allow-list, and search values are bound as parameters. Transactions keep question and choice data consistent, eager loading avoids a query per question, and uploads keep client filenames and unsafe content out of server storage.
 
 ## M3 · Gameplay
 

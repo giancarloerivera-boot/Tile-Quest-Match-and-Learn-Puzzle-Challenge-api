@@ -8,6 +8,7 @@ module.exports = (sequelize, DataTypes) =>
       difficulty: { type: DataTypes.STRING(50), allowNull: false, defaultValue: 'Easy' },
       tile_count: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 16 },
       time_limit: { type: DataTypes.INTEGER },
+      cover_picture: { type: DataTypes.STRING(100) },   // the server-chosen file name, or null
     },
     { tableName: 'level', timestamps: false }
   );

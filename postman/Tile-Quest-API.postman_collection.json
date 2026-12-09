@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Tile Quest API - Week 12",
+    "name": "Tile Quest API - Week 13",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -2570,6 +2570,332 @@
               "path": [
                 "sessions",
                 "100000"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question bank",
+      "item": [
+        {
+          "name": "Paging list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/levels?page=1&limit=5&sort=level_id&order=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "level_id"
+                },
+                {
+                  "key": "order",
+                  "value": "asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Empty search",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/levels?q=NoSuchDifficulty",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "NoSuchDifficulty"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bad sort",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/levels?sort=password_hash",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "password_hash"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Read level with questions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/levels/{{setId}}?include=questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels",
+                "{{setId}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "questions"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List questions paged",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/levels/{{setId}}/questions?page=1&limit=10&sort=position&order=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels",
+                "{{setId}}",
+                "questions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "position"
+                },
+                {
+                  "key": "order",
+                  "value": "asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_text\":\"Which tile is a match?\",\"choices\":[{\"choice_text\":\"Red tile\",\"is_correct\":true},{\"choice_text\":\"Blue tile\",\"is_correct\":false},{\"choice_text\":\"Green tile\",\"is_correct\":false}]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/levels/{{setId}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels",
+                "{{setId}}",
+                "questions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Two correct choices rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_text\":\"Two correct answers?\",\"choices\":[{\"choice_text\":\"A\",\"is_correct\":true},{\"choice_text\":\"B\",\"is_correct\":true}]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/levels/{{setId}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels",
+                "{{setId}}",
+                "questions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Player cannot create question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_text\":\"Player question?\",\"choices\":[{\"choice_text\":\"A\",\"is_correct\":true},{\"choice_text\":\"B\",\"is_correct\":false}]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/levels/{{setId}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels",
+                "{{setId}}",
+                "questions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Good cover upload",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/cover.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/levels/{{setId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels",
+                "{{setId}}",
+                "cover"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Wrong cover type",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/not-a-picture.txt"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/levels/{{setId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels",
+                "{{setId}}",
+                "cover"
               ]
             }
           }

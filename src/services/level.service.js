@@ -11,15 +11,20 @@ function isOwner(level, user) {
 }
 
 // Rule: a host sees their own levels. An admin sees every level.
-function list(user) {
-  return user.role === 'ADMIN'
-    ? levelRepository.findAll()
-    : levelRepository.findAllByHost(user.user_id);
+function list(user, options) {
+  return levelRepository.search({
+    ...options,
+    hostId: user.role === 'ADMIN' ? null : user.user_id,
+  });
 }
 // Rule: a level can be read only by its owner or an admin.
-async function get(id, user) {
+async function get(id, user, options = {}) {
   const level = await findOrFail(id);
   if (!isOwner(level, user)) throw forbidden('This level belongs to another host.');
+  if (options.include === 'questions') {
+    const included = await levelRepository.findByIdWithQuestions(id);
+    return included;
+  }
   return level;
 }
 // Rule: the owner is the caller. A client can never choose host_id.
@@ -45,5 +50,11 @@ async function remove(id, user) {
     throw error;
   }
 }
+// Rule: only the owner (or an admin) may set a level's picture.
+async function setCover(id, filename, user) {
+  const level = await findOrFail(id);
+  if (!isOwner(level, user)) throw forbidden('This level belongs to another host.');
+  return levelRepository.update(level, { cover_picture: filename });
+}
 
-module.exports = { list, get, create, update, remove };
+module.exports = { list, get, create, update, remove, setCover };

@@ -11,7 +11,7 @@ const TYPES = { 'image/png': '.png', 'image/jpeg': '.jpg' };
 
 const storage = multer.diskStorage({
   destination: path.join(__dirname, '..', '..', 'uploads', 'covers'),
-  filename: (req, file, cb) => cb(null, `set-${req.params.id}-${crypto.randomUUID()}${TYPES[file.mimetype]}`),
+  filename: (req, file, cb) => cb(null, `level-${req.params.id}-${crypto.randomUUID()}${TYPES[file.mimetype]}`),
 });
 
 const upload = multer({
