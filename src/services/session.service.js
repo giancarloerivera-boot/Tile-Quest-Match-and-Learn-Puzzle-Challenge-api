@@ -52,6 +52,15 @@ async function changeStatus(code, changes, user) {
     if (changes.status === session.status) {
       throw conflict('STATUS_UNCHANGED', `This game is already ${changes.status}.`);
     }
+
+    const allowed = { OPEN: ['RUNNING', 'CLOSED'], RUNNING: ['CLOSED'] };
+    if (!(allowed[session.status] || []).includes(changes.status)) {
+      throw conflict(
+        'INVALID_STATUS_CHANGE',
+        `A game cannot go from ${session.status} to ${changes.status}.`
+      );
+    }
+
     if (changes.status === 'RUNNING') {
       if (!session.level_id) throw conflict('NO_LEVEL', 'Start the game on a level with questions.');
       const total = await gameplayRepository.countQuestions(session.level_id);
