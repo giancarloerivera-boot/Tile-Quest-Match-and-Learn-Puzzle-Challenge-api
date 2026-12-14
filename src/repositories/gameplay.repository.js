@@ -1,4 +1,4 @@
-const { sequelize, GameSession, Level, Question, Choice, Seat, Answer, User } = require('../models');
+const { sequelize, Level, Question, Choice, Seat, Answer, User } = require('../models');
 
 async function countQuestions(levelId) {
   return Question.count({ where: { level_id: levelId } });
@@ -30,6 +30,8 @@ function findAnswer(seatId, questionId) {
   return Answer.findOne({ where: { seat_id: seatId, question_id: questionId } });
 }
 
+// One answer = one transaction: the answer row, the score and the completed flag
+// are saved together or not at all. Every call receives { transaction }.
 async function saveAnswer({ seat, questionId, choiceId, isCorrect, elapsedMs, points, totalQuestions }) {
   return sequelize.transaction(async (transaction) => {
     await Answer.create({
@@ -41,13 +43,24 @@ async function saveAnswer({ seat, questionId, choiceId, isCorrect, elapsedMs, po
       points,
     }, { transaction });
 
-    const score = Number(seat.score) + points;
+    // The database adds the points ("score = score + n"), so two answers at the
+    // same moment can never overwrite each other's points.
+    await Seat.increment('score', {
+      by: points,
+      where: { seat_id: seat.seat_id },
+      transaction,
+    });
+
     const answered = await Answer.count({ where: { seat_id: seat.seat_id }, transaction });
-    await seat.update({
-      score,
-      completed: answered >= totalQuestions,
-    }, { transaction });
-    return { score, completed: answered >= totalQuestions };
+    const completed = answered >= totalQuestions;
+    await Seat.update(
+      { completed },
+      { where: { seat_id: seat.seat_id }, transaction }
+    );
+
+    // Read the real score back from the database, inside the same transaction.
+    const fresh = await Seat.findByPk(seat.seat_id, { transaction });
+    return { score: fresh.score, completed };
   });
 }
 
