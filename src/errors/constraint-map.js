@@ -33,4 +33,9 @@ module.exports = {
     code: 'POSITION_TAKEN',
     message: 'Another request just added a question to this level. Try again.',
   },
+    uq_answer_seat_question: {
+      status: 409,
+      code: 'ALREADY_ANSWERED',
+      message: 'This player already answered this question.',
+    },
 };

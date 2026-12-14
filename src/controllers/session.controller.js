@@ -11,6 +11,8 @@ function toJson(session) {
     max_players: session.max_players,
     started_at: session.started_at,
     ended_at: session.ended_at,
+    current_position: session.current_position,
+    question_started_at: session.question_started_at,
   };
 }
 
@@ -25,8 +27,8 @@ async function get(req, res) {
 }
 async function changeStatus(req, res) {
   const { code } = matchedData(req, { locations: ['params'] });
-  const { status } = matchedData(req, { locations: ['body'] });
-  const session = await sessionService.changeStatus(code, status, req.user);
+  const changes = matchedData(req, { locations: ['body'] });
+  const session = await sessionService.changeStatus(code, changes, req.user);
   res.status(200).json(toJson(session));
 }
 

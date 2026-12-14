@@ -18,9 +18,22 @@ const createRules = [
 const statusRules = [
   codeParam,
   body('status')
-    .exists().withMessage('status is required')
+    .optional()
     .bail()
-    .isIn(['OPEN', 'CLOSED']).withMessage('status must be OPEN or CLOSED'),
+    .isIn(['OPEN', 'RUNNING', 'CLOSED']).withMessage('status must be OPEN, RUNNING or CLOSED'),
+  body('current_position')
+    .optional()
+    .isInt({ min: 1 }).withMessage('current_position must be a positive whole number')
+    .toInt(),
+  body().custom((value) => {
+    if (value.status === undefined && value.current_position === undefined) {
+      throw new Error('send status or current_position');
+    }
+    if (value.status !== undefined && value.current_position !== undefined) {
+      throw new Error('send status or current_position, not both');
+    }
+    return true;
+  }),
 ];
 
 module.exports = { codeParam, createRules, statusRules };
