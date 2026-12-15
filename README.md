@@ -19,6 +19,7 @@ This is my own build of my group's game concept. Every commit in this repository
 | Validation | express-validator |
 | Passwords | bcrypt hashes (bcryptjs) |
 | Login tokens | JSON Web Tokens (jsonwebtoken) |
+| Uploads | multer |
 | Logging | morgan |
 
 ## Setup
@@ -113,11 +114,23 @@ Base URL: `http://localhost:3001/api/v1`
 
 | Method | Path | Purpose | Who may call it | Success |
 |---|---|---|---|---|
-| GET | /levels | List levels. A host sees their own, an admin sees all | HOST, ADMIN | 200 |
+| GET | /levels | List levels with paging, sorting and search. A host sees their own, an admin sees all | HOST, ADMIN | 200 |
 | POST | /levels | Create a level. The caller becomes its owner | HOST, ADMIN | 201 |
-| GET | /levels/:id | Read one level | its owner, or ADMIN | 200 |
+| GET | /levels/:id | Read one level. Add `?include=questions` to get its questions and choices in the same answer | its owner, or ADMIN | 200 |
 | PATCH | /levels/:id | Change one or more fields of a level | its owner, or ADMIN | 200 |
+| PUT | /levels/:id/cover | Upload a cover picture (form-data, field `cover`) | its owner, or ADMIN | 200 (400 wrong type, 413 too big) |
 | DELETE | /levels/:id | Delete a level that no game uses | its owner, or ADMIN | 204 (409 if a game uses it) |
+
+### Questions and choices
+
+| Method | Path | Purpose | Who may call it | Success |
+|---|---|---|---|---|
+| GET | /levels/:id/questions | List the questions of a level, with paging | its owner, or ADMIN | 200 |
+| POST | /levels/:id/questions | Add a question with its choices. Exactly one choice must be correct | its owner, or ADMIN | 201 |
+| PATCH | /levels/:id/questions/:questionId | Change a question and its choices | its owner, or ADMIN | 200 |
+| DELETE | /levels/:id/questions/:questionId | Delete a question | its owner, or ADMIN | 204 |
+
+A question and its choices are saved together in one transaction: all of it or none of it.
 
 ### Games and players
 
@@ -125,8 +138,43 @@ Base URL: `http://localhost:3001/api/v1`
 |---|---|---|---|---|
 | POST | /sessions | Start a game. The server makes the six-digit join code | HOST, ADMIN | 201 |
 | GET | /sessions/:code | Read a game by its join code | any logged-in account | 200 |
-| PATCH | /sessions/:code | Close a game | the host of that game, or ADMIN | 200 (409 if already closed) |
+| PATCH | /sessions/:code | Start (`status: RUNNING`), close (`status: CLOSED`), or move to the next question (`current_position`). Send one of them, not both | the host of that game, or ADMIN | 200 (409 for a wrong move) |
 | POST | /sessions/:code/players | Join a game. Joining again returns the same seat | any logged-in account | 201 the first time, 200 when rejoining |
+
+### Playing a game
+
+| Method | Path | Purpose | Who may call it | Success |
+|---|---|---|---|---|
+| GET | /sessions/:code/question | The current question and its choices, never `is_correct` | any logged-in account | 200 (409 if the game is not running) |
+| POST | /sessions/:code/answers | Answer the current question with `question_id` and `choice_id` | a player seated in the game | 201 |
+| GET | /sessions/:code/leaderboard | Players ranked by score. Optional `?limit=` (1 to 100, default 10) | any logged-in account | 200 |
+
+## Lists: paging, sorting and search
+
+Every list answers with the same shape:
+
+```json
+{ "data": [ ... ], "meta": { "page": 1, "limit": 10, "total": 25, "pages": 3 } }
+```
+
+An empty list is still 200.
+
+| Query | Meaning | Rule |
+|---|---|---|
+| `page` | Which page | a whole number from 1 |
+| `limit` | Rows per page | 1 to 50 |
+| `sort` | Column to sort by | only a column on the allow-list of that list (for levels: level_id, level_number, difficulty, tile_count, time_limit). Anything else is 400 |
+| `order` | `asc` or `desc` | anything else is 400 |
+| `q` | Search word | at most 50 characters. It is bound as a parameter, never written into the SQL |
+
+## Cover upload
+
+`PUT /levels/:id/cover` takes one picture in the form-data field `cover`.
+
+- Only PNG or JPEG (400 `INVALID_FILE_TYPE` otherwise).
+- At most 1 MB (413 `FILE_TOO_LARGE`).
+- The server chooses the file name. The name the client sends is never used.
+- Pictures are served from `/uploads`.
 
 ## Errors
 
@@ -138,103 +186,22 @@ Every error uses one shape, with a code and a message. A response never shows a 
 
 | Status | When | Example codes |
 |---|---|---|
-| 400 | A body field or a URL value breaks a rule. The message names the field | VALIDATION_FAILED |
+| 400 | A body field or a URL value breaks a rule. The message names the field | VALIDATION_FAILED, INVALID_FILE_TYPE, CHOICE_NOT_IN_QUESTION |
 | 401 | Missing, invalid or expired token; a wrong password or unknown school ID; the Hub key is missing or wrong | AUTH_REQUIRED, INVALID_TOKEN, INVALID_CREDENTIALS, HUB_KEY_REQUIRED |
-| 403 | The caller's role is not allowed, or the row belongs to another host | FORBIDDEN |
-| 404 | The level, game or account does not exist | LEVEL_NOT_FOUND, SESSION_NOT_FOUND, USER_NOT_FOUND |
-| 409 | The request conflicts with the current state | SCHOOL_ID_TAKEN, EMAIL_TAKEN, CANNOT_CHANGE_OWN_ROLE, SESSION_ENDED, SESSION_FULL, NICKNAME_TAKEN, LEVEL_IN_USE |
+| 403 | The caller's role is not allowed, the row belongs to another host, or the player has no seat in the game | FORBIDDEN |
+| 404 | The level, question, game or account does not exist | LEVEL_NOT_FOUND, QUESTION_NOT_FOUND, SESSION_NOT_FOUND, USER_NOT_FOUND |
+| 409 | The request conflicts with the current state | SCHOOL_ID_TAKEN, EMAIL_TAKEN, CANNOT_CHANGE_OWN_ROLE, SESSION_ENDED, SESSION_FULL, NICKNAME_TAKEN, LEVEL_IN_USE, LEVEL_FROZEN, INVALID_STATUS_CHANGE, GAME_NOT_RUNNING, NOT_NEXT_QUESTION, NO_MORE_QUESTIONS, NOT_CURRENT_QUESTION, ALREADY_ANSWERED |
+| 413 | The uploaded file is over 1 MB | FILE_TOO_LARGE |
 
 ## Rules of my game
 
 - A host owns the levels they create. Another host cannot read, change or delete them (403).
+- A question has exactly one correct choice (400 otherwise). The server sets the position of each question.
+- A level that a game already uses is frozen: its questions cannot change (409 `LEVEL_FROZEN`), and the level cannot be deleted (409 `LEVEL_IN_USE`).
 - A player can join a game and cannot start one (403).
-- A game has two states: OPEN and CLOSED. A closed game cannot be changed again and does not accept new players (409).
-- A game has a limit of players (`max_players`, 2 to 100, default 30). A full game answers 409.
-- A nickname is unique inside one game. A second player with the same nickname gets 409.
-- One account has one seat per game. Joining again returns the same seat with 200, with the same score.
-- A level that a game uses cannot be deleted (409).
-- New registrations always receive the PLAYER role. Only an ADMIN can change account roles.
-- An ADMIN cannot change their own role.
-- A wrong password and an unknown school ID give the same 401, so nobody can find out which accounts exist.
-
-## What "completed" means in my game
-
-A player completed the game when they answered every question, even if some answers were wrong or timed out.
-
-## How the code is organized
-
-A request goes through these layers, and each one has one job:
-
-| Folder | Job |
-|---|---|
-| `src/routes` | Maps a URL and a method to its guards, rules and controller |
-| `src/validators` | Checks every field of a request and names the field that fails |
-| `src/middlewares` | Identifies the caller from the token, checks roles, handles errors |
-| `src/controllers` | Reads the request and sends the response. Holds no game rules |
-| `src/services` | The rules: who may do what, and what conflicts |
-| `src/repositories` | The only place that talks to the database |
-| `src/models` | Sequelize models, one per table |
-| `src/security` | Password hashing and token signing |
-| `src/errors` | The error helpers and the map from database rules to answers |
-
-## Security
-
-- Passwords are stored only as bcrypt hashes. A password must be 8 to 72 characters and contain a letter and a number. The hash is never returned by any endpoint.
-- Login tokens are signed with `JWT_SECRET`. A token that was changed is rejected with 401.
-- A request body never decides a role or an owner. The server sets them.
-- `.env` is never committed. `.env.example` lists every key with a placeholder.
-
-## Tables
-
-| Table | What it stores |
-|---|---|
-| `admin` | Administrator accounts (username, password hash, role) |
-| `player` | Player accounts with total score, current level and lives |
-| `level` | Game levels with difficulty, tile count, time limit and the host who owns it |
-| `puzzle` | One puzzle per level with the number of required pairs |
-| `question` | Quiz questions and answers for each level |
-| `game_progress` | Each player's score and completion per level |
-| `users` | School accounts with school ID, email, role and a bcrypt password hash |
-| `game_session` | A game with its six-digit join code, host, level, player limit, status, start and end times |
-| `seat` | A player's seat in a game session with nickname, score and completed |
-
-## Testing with Postman
-
-The collection is in the `postman` folder: **Tile-Quest-API.postman_collection.json**, with 53 requests.
-
-1. Start the API with `npm run dev`.
-2. In Postman, click **Import** and choose the collection file from the `postman` folder.
-3. Open the collection and check that `baseUrl` is set to `http://localhost:3001/api/v1`.
-4. Open **Run collection** and click **Run**. The **Log in** folder runs first and saves a token for each role.
-
-The collection has four folders: Log in, Accounts, Levels (Module 1), and Sessions and players (Module 2). The tests check the expected status codes, error codes, account roles and response fields.
-
-For a clean run, rebuild the database first with `npm run db:reset`. You can also run the collection from the command line:
-
-```bash
-npx newman run postman/Tile-Quest-API.postman_collection.json
-```
-
-## Database scripts
-
-| Command | What it does |
-|---|---|
-| npm run db:migrate | Runs migrations that have not run yet |
-| npm run db:migrate:status | Lists every migration as up or down |
-| npm run db:seed | Loads the seed data |
-| npm run db:check | Counts the rows in every table |
-| npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
-| npm run check | Runs the same automatic check that GitHub runs after every push |
-
-## Demo accounts
-
-The seeders create these accounts for testing. They all share one demo password, `User1234`. It exists only for local testing and is stored as a bcrypt hash.
-
-| school_id | Role |
-|---|---|
-| 2099-0001 | HOST |
-| 2099-0002 | PLAYER |
-| 2099-0003 | HOST |
-| 2099-0004 | PLAYER |
-| 2099-0005 | ADMIN |
-
+- A game has three states: OPEN, RUNNING and CLOSED. It can go OPEN to RUNNING, RUNNING to CLOSED, or OPEN to CLOSED. Any other change answers 409 `INVALID_STATUS_CHANGE`. A closed game cannot be changed again and does not accept new players (409).
+- Starting a game (RUNNING) needs a level with at least one question. It sets the current question to 1 and starts its timer.
+- The host moves to the next question with `current_position`. Only the next question is allowed (409 `NOT_NEXT_QUESTION`), and after the last one the answer is 409 `NO_MORE_QUESTIONS`.
+- A player answers only the current question, only while the game is RUNNING, and only if they have a seat (403 otherwise). A second answer to the same question answers 409 `ALREADY_ANSWERED`.
+- The server measures the time. The client sends only `question_id` and `choice_id`, so it cannot edit its time or score.
+- Scoring: `points = round(1000 × (1 − elapsed / (2 × limit)))` for a correct answer, where `limit` is the level's `time_limit` in seconds (20 if the level has none). A wrong answer, or one at or after the limit, scores 0. Example:

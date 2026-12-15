@@ -1,5 +1,6 @@
 const sessionRepository = require('../repositories/session.repository');
 const levelRepository = require('../repositories/level.repository');
+const gameplayRepository = require('../repositories/gameplay.repository');
 const { notFound, forbidden, conflict } = require('../errors/app-error');
 const { constraintOf } = require('../errors/db-errors');
 
@@ -38,7 +39,7 @@ async function create(data, user) {
 }
 
 // Rule: only the host of that game (or an admin) may change its status.
-async function changeStatus(code, status, user) {
+async function changeStatus(code, changes, user) {
   const session = await findOrFail(code);
   if (session.host_id !== user.user_id && user.role !== 'ADMIN') {
     throw forbidden('This game belongs to another host.');
@@ -47,10 +48,58 @@ async function changeStatus(code, status, user) {
   if (session.status === 'CLOSED') {
     throw conflict('SESSION_ENDED', 'This game has ended and cannot be changed.');
   }
-  if (status === session.status) {
-    throw conflict('STATUS_UNCHANGED', `This game is already ${status}.`);
+  if (changes.status) {
+    if (changes.status === session.status) {
+      throw conflict('STATUS_UNCHANGED', `This game is already ${changes.status}.`);
+    }
+
+    const allowed = { OPEN: ['RUNNING', 'CLOSED'], RUNNING: ['CLOSED'] };
+    if (!(allowed[session.status] || []).includes(changes.status)) {
+      throw conflict(
+        'INVALID_STATUS_CHANGE',
+        `A game cannot go from ${session.status} to ${changes.status}.`
+      );
+    }
+
+    if (changes.status === 'RUNNING') {
+      if (!session.level_id) throw conflict('NO_LEVEL', 'Start the game on a level with questions.');
+      const total = await gameplayRepository.countQuestions(session.level_id);
+      if (total === 0) throw conflict('NO_QUESTIONS', 'This level has no questions.');
+      return sessionRepository.update(session, {
+        status: 'RUNNING',
+        current_position: 1,
+        question_started_at: new Date(),
+        ended_at: null,
+      });
+    }
+    if (changes.status === 'CLOSED') {
+      if (session.level_id) {
+        const total = await gameplayRepository.countQuestions(session.level_id);
+        await gameplayRepository.closeSeatCompletion(session.session_id, total);
+      }
+      return sessionRepository.update(session, {
+        status: 'CLOSED',
+        ended_at: new Date(),
+      });
+    }
+    return sessionRepository.update(session, { status: changes.status, ended_at: null });
   }
-  return sessionRepository.update(session, { status, ended_at: status === 'CLOSED' ? new Date() : null });
+
+  if (changes.current_position !== undefined) {
+    if (session.status !== 'RUNNING') throw conflict('GAME_NOT_RUNNING', 'This game is not running.');
+    if (!session.level_id) throw conflict('NO_LEVEL', 'This game has no question level.');
+    const total = await gameplayRepository.countQuestions(session.level_id);
+    if (session.current_position >= total) throw conflict('NO_MORE_QUESTIONS', 'There are no more questions.');
+    if (changes.current_position !== session.current_position + 1) {
+      throw conflict('NOT_NEXT_QUESTION', 'current_position must be the next question.');
+    }
+    return sessionRepository.update(session, {
+      current_position: changes.current_position,
+      question_started_at: new Date(),
+    });
+  }
+
+  throw new Error('No status or current_position change was supplied.');
 }
 
 module.exports = { findOrFail, create, changeStatus };

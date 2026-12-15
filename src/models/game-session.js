@@ -10,6 +10,8 @@ module.exports = (sequelize, DataTypes) =>
       max_players: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 30 },
       started_at: { type: DataTypes.DATE },
       ended_at: { type: DataTypes.DATE },
+      current_position: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+      question_started_at: { type: DataTypes.DATE },
     },
     { tableName: 'game_session', timestamps: false }
   );
