@@ -15,7 +15,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Decision I made and why: Register never reads a role from the request. The validator has no rule for role, and the controller only uses fields that passed a rule, so a client cannot make itself an ADMIN. The cost is that every promotion has to be done by an admin. I also limited passwords to 72 bytes, because bcrypt only reads the first 72.
 - Changes to my design set: users has a new password_hash column (STRING(60), nullable). I added a demo ADMIN account to the users table, because my seeded admin table is separate from users.
 - What I would explain to a classmate: A wrong password and an unknown school ID must give the same 401 and the same message, so nobody can find out which accounts exist. A token has three parts, and anyone can read the payload, but nobody can change it without JWT_SECRET, because the signature would no longer match.
-
+- AI Tools i ask some of help in Claude AI
 
 ## M2 · The question bank
 
@@ -28,8 +28,20 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Decision I made and why: Questions cannot change after a level is used by a game, because changing the frozen question set would change gameplay results. Other hosts receive 403 before nested question operations, and a missing question or level returns the existing 404 shape.
 - Changes to my design set: Added `question` and `choice` tables, `position` and `cover_picture` columns, and one-correct-choice plus level-position constraints.
 - What I would explain to a classmate: Offset pagination is `offset = (page - 1) * limit`, sort names come only from an allow-list, and search values are bound as parameters. Transactions keep question and choice data consistent, eager loading avoids a query per question, and uploads keep client filenames and unsafe content out of server storage.
+- AI Tools i ask some of help in Claude AI
 
 ## M3 · Gameplay
+
+- Dates worked: Dec 10 to Dec 15 · Time spent: [hours]
+- Goal: Make the game playable: questions with a timer, answers scored by the server, and a leaderboard, so that /results shows a game with a completed player.
+- What I built: A migration for `current_position` and `question_started_at` on `game_session`, and an `answer` table with UNIQUE (seat_id, question_id). The RUNNING status, with the allowed moves OPEN to RUNNING, RUNNING to CLOSED and OPEN to CLOSED. `PATCH /sessions/:code` with `current_position` to move to the next question. `GET /sessions/:code/question`, `POST /sessions/:code/answers` and `GET /sessions/:code/leaderboard`. A pure `pointsFor` function. A demo answers seeder so the answer table has rows. A "Play a whole game" Postman folder, which brings the collection to 83 requests.
+- Evidence: [pull request link] · 507c784 · 0d85ad8 · c7b68e1 · 772cceb
+- Problem I hit: `GET /sessions/:code/question` and `GET /sessions/:code/leaderboard` answered 500, and 19 checks failed in my "Play a whole game" folder. Postman only said "Cannot read properties of undefined", which hid the real error.
+- How I solved it: I ran the whole collection with newman and read the list of failures, then looked at the server log, which said `gameplayService.getQuestion is not a function`. When I changed the `leaderboard` function I had pasted over the whole `gameplay.service.js` file, so the other functions were gone. I restored the file from an earlier commit, kept the new rank code, and then `npm run check` showed lines I and J green. I learned to read the server log first and to check with `git diff` before I commit.
+- Decision I made and why: The server measures the time from `question_started_at`, and the client sends only `question_id` and `choice_id`, because anything a client sends can be edited. The cost is that a slow network counts against the player. Points are added with `increment` inside the same transaction as the answer, so two answers at once cannot lose points. A player is completed when they answered every question of the level. Wrong or late answers score 0, and I wrote the formula in the README.
+- Changes to my design set: New table `answer`. New columns `current_position` and `question_started_at` on `game_session`. A third game status, RUNNING. New endpoints for the question, the answers and the leaderboard. Week 7 endpoints changed or dropped: [none, or list them].
+- What I would explain to a classmate: Why the server decides the time and the score, and why UNIQUE (seat_id, question_id) gives one answer per player per question: the database answers 409 even if two requests arrive at the same time. Ties share a rank, so the ranks go 1, 2, 2, 4.
+- AI tools: I used GitHub Copilot in VS Code to write the first version of the gameplay code and the Postman folder, and Claude to review the code and help find the 500 error. I tested the endpoints and I can explain every line.
 
 ## M4 · Automated tests and server preparation
 
