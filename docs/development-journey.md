@@ -32,7 +32,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M3 · Gameplay
 
-- Dates worked: Dec 10 to Dec 15 · Time spent: 6Hourse
+- Dates worked: Dec 10 to Dec 15 · Time spent: 6 Hours
 - Goal: Make the game playable: questions with a timer, answers scored by the server, and a leaderboard, so that /results shows a game with a completed player.
 - What I built: A migration for `current_position` and `question_started_at` on `game_session`, and an `answer` table with UNIQUE (seat_id, question_id). The RUNNING status, with the allowed moves OPEN to RUNNING, RUNNING to CLOSED and OPEN to CLOSED. `PATCH /sessions/:code` with `current_position` to move to the next question. `GET /sessions/:code/question`, `POST /sessions/:code/answers` and `GET /sessions/:code/leaderboard`. A pure `pointsFor` function. A demo answers seeder so the answer table has rows. A "Play a whole game" Postman folder, which brings the collection to 83 requests.
 - Evidence: https://github.com/giancarloerivera-boot/Tile-Quest-Match-and-Learn-Puzzle-Challenge-api/pull/8 . b7d556f
@@ -44,7 +44,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - AI tools: I used GitHub Copilot in VS Code to write the first version of the gameplay code and the Postman folder, and Claude to review the code and help find the 500 error. I tested the endpoints and I can explain every line.
 
 ## M4 · Automated tests and server preparation
-- Dates worked: [e.g. Dec 15 to Dec 16, 2026] · Time spent: [hours]
+- Dates worked: [e.g. Dec 15 to Dec 16, 2026] · Time spent: 4 hours
 - Goal: Prepare the server for deployment and cover the API with automated tests.
 - What I built: helmet, CORS allow-list and trust proxy in app.js; DATABASE_URL and optional SSL in env.js; start:render script; Jest setup with a separate _test database; unit tests in tests/unit/ and HTTP tests in tests/api/ (auth, levels and questions, gameplay).
 - Evidence: PR #9 (deploy-prep) and PR #10 (tests) on my repository · fb8d175, 34f8c45, 610653b
@@ -56,6 +56,17 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - AI tools: Copilot drafted some of the tests. I reviewed them, decided the boundary rule, and can explain every line.
 
 ## M5 · API documentation and deployment
+
+- Dates worked: Dec 17, 2026 · Time spent: [record your time]
+- Goal: Document every API endpoint and prepare the service for deployment.
+- What I built: Mounted the docs routes before authentication middleware. Expanded the OpenAPI 3 document to cover the API routes, request fields, validation limits, authentication, and response schemas. Added the matching API documentation tests and local Swagger/OpenAPI and Render setup instructions to the README.
+- Evidence: Local Swagger UI at `/api/v1/docs/` and the OpenAPI document at `/api/v1/openapi.json`.
+- Problem I hit: The docs route was not mounted, and the OpenAPI file was still a starter with placeholder data and only a few endpoints.
+- How I solved it: Mounted the existing docs router and documented the current routes using their validators and response objects. Added a test that checks the documented operation list against the API routes.
+- Decision I made and why: I did not push or merge a branch, so I did not create a Render deployment or claim a live URL. Deployment and the live API checks remain to be done.
+- Changes to my design set: none
+- What I would explain to a classmate: OpenAPI describes request and response shapes in a tool-readable format. Swagger UI uses that same contract to let a developer authorize and try requests.
+- AI tools: Copilot helped update the OpenAPI document and tests; I checked the documented paths and field limits against the route validators and controllers.
 
 ## M6 · The SE1 portfolio and the release
 
