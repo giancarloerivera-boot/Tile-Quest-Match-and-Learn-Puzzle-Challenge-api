@@ -1,7 +1,7 @@
 const { sequelize } = require('../models');
 const questionRepository = require('../repositories/question.repository');
 const levelService = require('./level.service');
-const { notFound, conflict } = require('../errors/app-error');
+const { notFound, conflict, badRequest } = require('../errors/app-error');
 
 // Rule: only the level's owner (or an admin) touches its questions. levelService.get answers
 // 404 for a missing level and 403 for another host's level.
@@ -31,6 +31,12 @@ async function list(levelId, user, options) {
 async function create(levelId, data, user) {
   await ownLevel(levelId, user);
   await assertNotFrozen(levelId);
+  const correctChoiceCount = Array.isArray(data.choices)
+    ? data.choices.filter((choice) => choice && choice.is_correct === true).length
+    : 0;
+  if (correctChoiceCount !== 1) {
+    throw badRequest('INVALID_CHOICES', 'Exactly one choice must have is_correct set to true.');
+  }
   return sequelize.transaction(async (t) => {
     const position = (await questionRepository.maxPosition(levelId, t)) + 1;
     const question = await questionRepository.createQuestion({
