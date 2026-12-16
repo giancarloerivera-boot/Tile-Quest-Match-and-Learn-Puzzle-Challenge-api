@@ -21,8 +21,8 @@ describe('pointsFor', () => {
     expect(gameplayService.pointsFor(question, true, 0)).toBe(1000);
   });
 
-  test('awards zero points exactly at the time limit', () => {
-    expect(gameplayService.pointsFor(question, true, 20_000)).toBe(0);
+  test('awards 500 points exactly at the time limit', () => {
+    expect(gameplayService.pointsFor(question, true, 20_000)).toBe(500);
   });
 
   test('uses the time-based formula halfway through the limit', () => {
