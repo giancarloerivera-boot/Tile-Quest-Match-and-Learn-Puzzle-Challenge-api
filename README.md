@@ -1,5 +1,7 @@
 # Tile-Quest-Match-and-Learn-Puzzle-Challenge API
 
+[![CS 313 check](https://github.com/giancarloerivera-boot/Tile-Quest-Match-and-Learn-Puzzle-Challenge-api/actions/workflows/check.yml/badge.svg)](https://github.com/giancarloerivera-boot/Tile-Quest-Match-and-Learn-Puzzle-Challenge-api/actions/workflows/check.yml)
+
 Backend API for **Tile-Quest-Match-and-Learn-Puzzle-Challenge**, a tournament game for the SorSU Bulan Campus library.  
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
@@ -210,3 +212,29 @@ Every error uses one shape, with a code and a message. A response never shows a 
 npm.cmd test
 npm.cmd run test:coverage
 Tests use a separate database named <DB_NAME>_test, so your own data is never touched.
+
+## Live API
+
+Not deployed yet. A live URL will be added after the Render service is deployed
+and verified.
+
+## API documentation
+
+When the local server is running, use [Swagger UI](http://localhost:3001/api/v1/docs/)
+or view the [OpenAPI 3 document](http://localhost:3001/api/v1/openapi.json).
+In Swagger UI, log in through `POST /auth/login`, select **Authorize**, and
+enter the returned bearer token to try protected endpoints.
+
+## Deploying to Render
+
+[`render.yaml`](./render.yaml) defines the Render Blueprint for the web service
+and PostgreSQL database. In Render, create a Blueprint from this repository and
+provide values for `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and
+`ADMIN_PASSWORD` when prompted. After the deployment succeeds, verify
+`<service-url>/api/v1/health`, then add the verified base URL
+(`<service-url>/api/v1`) under **Live API** above and link its `/docs/` page.
+
+The free web service may sleep after inactivity, so its first request after a
+sleep can take longer while it starts. The free PostgreSQL database has a
+limited lifetime; check the current Render plan details before relying on it
+for persistent data.
