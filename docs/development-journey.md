@@ -32,10 +32,10 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M3 · Gameplay
 
-- Dates worked: Dec 10 to Dec 15 · Time spent: [hours]
+- Dates worked: Dec 10 to Dec 15 · Time spent: 6Hourse
 - Goal: Make the game playable: questions with a timer, answers scored by the server, and a leaderboard, so that /results shows a game with a completed player.
 - What I built: A migration for `current_position` and `question_started_at` on `game_session`, and an `answer` table with UNIQUE (seat_id, question_id). The RUNNING status, with the allowed moves OPEN to RUNNING, RUNNING to CLOSED and OPEN to CLOSED. `PATCH /sessions/:code` with `current_position` to move to the next question. `GET /sessions/:code/question`, `POST /sessions/:code/answers` and `GET /sessions/:code/leaderboard`. A pure `pointsFor` function. A demo answers seeder so the answer table has rows. A "Play a whole game" Postman folder, which brings the collection to 83 requests.
-- Evidence: [pull request link] · 507c784 · 0d85ad8 · c7b68e1 · 772cceb
+- Evidence: https://github.com/giancarloerivera-boot/Tile-Quest-Match-and-Learn-Puzzle-Challenge-api/pull/8 . b7d556f
 - Problem I hit: `GET /sessions/:code/question` and `GET /sessions/:code/leaderboard` answered 500, and 19 checks failed in my "Play a whole game" folder. Postman only said "Cannot read properties of undefined", which hid the real error.
 - How I solved it: I ran the whole collection with newman and read the list of failures, then looked at the server log, which said `gameplayService.getQuestion is not a function`. When I changed the `leaderboard` function I had pasted over the whole `gameplay.service.js` file, so the other functions were gone. I restored the file from an earlier commit, kept the new rank code, and then `npm run check` showed lines I and J green. I learned to read the server log first and to check with `git diff` before I commit.
 - Decision I made and why: The server measures the time from `question_started_at`, and the client sends only `question_id` and `choice_id`, because anything a client sends can be edited. The cost is that a slow network counts against the player. Points are added with `increment` inside the same transaction as the answer, so two answers at once cannot lose points. A player is completed when they answered every question of the level. Wrong or late answers score 0, and I wrote the formula in the README.

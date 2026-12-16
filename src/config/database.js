@@ -3,11 +3,6 @@
 const env = require('./env');
 
 const settings = {
-  username: env.db.user,
-  password: env.db.password,
-  database: env.db.name,
-  host: env.db.host,
-  port: env.db.port,
   dialect: 'postgres',
   logging: false,
   // Track seeders in a table, the same way migrations are tracked,
@@ -15,6 +10,21 @@ const settings = {
   seederStorage: 'sequelize',
   pool: { max: 10, min: 0, idle: 10000 },
 };
+
+if (env.databaseUrl) {
+  settings.url = env.databaseUrl;
+  if (env.dbSsl) {
+    settings.dialectOptions = {
+      ssl: { require: true, rejectUnauthorized: false },
+    };
+  }
+} else {
+  settings.username = env.db.user;
+  settings.password = env.db.password;
+  settings.database = env.db.name;
+  settings.host = env.db.host;
+  settings.port = env.db.port;
+}
 
 module.exports = {
   development: settings,
