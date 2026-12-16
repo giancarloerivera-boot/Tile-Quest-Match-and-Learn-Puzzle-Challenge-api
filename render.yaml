@@ -1,13 +1,12 @@
 # Render Blueprint: one free web service and one free PostgreSQL database.
 # In the Render dashboard: New > Blueprint > this repository. Render reads this file.
-# Change the two "name" values: they become part of your public address.
+# Set the two "name" values to customize your public addresses.
 services:
   - type: web
-    name: tile-quest-giancarlo
+    name: tilequest-api-erivera
     runtime: node
     plan: free
-    region: singapore
-    buildCommand: npm ci
+    buildCommand: npm install
     startCommand: npm run start:render
     healthCheckPath: /api/v1/health
     envVars:
@@ -15,13 +14,10 @@ services:
         value: production
       - key: DATABASE_URL
         fromDatabase:
-          name: tile-quest-giancarlo-db
+          name: tilequest-db-erivera
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
-      - key: JWT_EXPIRES_IN
-        value: 1h
-      # Asked for once, when you create the Blueprint. Never written in this file.
       - key: HUB_API_KEY
         sync: false
       - key: CORS_ORIGINS
@@ -32,7 +28,7 @@ services:
         sync: false
 
 databases:
-  - name: tile-quest-giancarlo-db
+  - name: tilequest-db-erivera
     plan: free
     region: singapore
     databaseName: tile_quest
