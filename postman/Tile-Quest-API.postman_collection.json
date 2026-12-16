@@ -81,6 +81,14 @@
       "value": ""
     },
     {
+      "key": "bankLevelId",
+      "value": ""
+    },
+    {
+      "key": "bankLevelNumber",
+      "value": ""
+    },
+    {
       "key": "levelNumber",
       "value": ""
     },
@@ -2588,6 +2596,65 @@
       "name": "Question bank",
       "item": [
         {
+          "name": "Create bank level",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"bankLevelNumber\", Math.floor(Math.random() * 89) + 11);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set(\"bankLevelId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/levels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "levels"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"level_number\": {{bankLevelNumber}}, \"difficulty\": \"Easy\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Paging list",
           "request": {
             "method": "GET",
@@ -2691,13 +2758,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/levels/{{setId}}?include=questions",
+              "raw": "{{baseUrl}}/levels/{{bankLevelId}}?include=questions",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "levels",
-                "{{setId}}"
+                "{{bankLevelId}}"
               ],
               "query": [
                 {
@@ -2719,13 +2786,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/levels/{{setId}}/questions?page=1&limit=10&sort=position&order=asc",
+              "raw": "{{baseUrl}}/levels/{{bankLevelId}}/questions?page=1&limit=10&sort=position&order=asc",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "levels",
-                "{{setId}}",
+                "{{bankLevelId}}",
                 "questions"
               ],
               "query": [
@@ -2751,6 +2818,17 @@
         },
         {
           "name": "Create question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"question created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -2768,13 +2846,13 @@
               "raw": "{\"question_text\":\"Which tile is a match?\",\"choices\":[{\"choice_text\":\"Red tile\",\"is_correct\":true},{\"choice_text\":\"Blue tile\",\"is_correct\":false},{\"choice_text\":\"Green tile\",\"is_correct\":false}]}"
             },
             "url": {
-              "raw": "{{baseUrl}}/levels/{{setId}}/questions",
+              "raw": "{{baseUrl}}/levels/{{bankLevelId}}/questions",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "levels",
-                "{{setId}}",
+                "{{bankLevelId}}",
                 "questions"
               ]
             }
@@ -2799,13 +2877,13 @@
               "raw": "{\"question_text\":\"Two correct answers?\",\"choices\":[{\"choice_text\":\"A\",\"is_correct\":true},{\"choice_text\":\"B\",\"is_correct\":true}]}"
             },
             "url": {
-              "raw": "{{baseUrl}}/levels/{{setId}}/questions",
+              "raw": "{{baseUrl}}/levels/{{bankLevelId}}/questions",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "levels",
-                "{{setId}}",
+                "{{bankLevelId}}",
                 "questions"
               ]
             }
@@ -2830,13 +2908,13 @@
               "raw": "{\"question_text\":\"Player question?\",\"choices\":[{\"choice_text\":\"A\",\"is_correct\":true},{\"choice_text\":\"B\",\"is_correct\":false}]}"
             },
             "url": {
-              "raw": "{{baseUrl}}/levels/{{setId}}/questions",
+              "raw": "{{baseUrl}}/levels/{{bankLevelId}}/questions",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "levels",
-                "{{setId}}",
+                "{{bankLevelId}}",
                 "questions"
               ]
             }
@@ -2863,13 +2941,13 @@
               ]
             },
             "url": {
-              "raw": "{{baseUrl}}/levels/{{setId}}/cover",
+              "raw": "{{baseUrl}}/levels/{{bankLevelId}}/cover",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "levels",
-                "{{setId}}",
+                "{{bankLevelId}}",
                 "cover"
               ]
             }
@@ -2896,13 +2974,13 @@
               ]
             },
             "url": {
-              "raw": "{{baseUrl}}/levels/{{setId}}/cover",
+              "raw": "{{baseUrl}}/levels/{{bankLevelId}}/cover",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "levels",
-                "{{setId}}",
+                "{{bankLevelId}}",
                 "cover"
               ]
             }
@@ -2941,7 +3019,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"level_id\":\"{{setId}}\",\"max_players\":30}"
+              "raw": "{\"level_id\":\"{{bankLevelId}}\",\"max_players\":30}"
             },
             "url": {
               "raw": "{{baseUrl}}/sessions",
