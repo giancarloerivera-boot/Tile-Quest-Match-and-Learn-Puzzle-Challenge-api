@@ -9,6 +9,8 @@ All notable changes, newest first.
 - [Your change]
 
 ## [x.y.z] (Week 13): [Your summary]
+- Added RUNNING gameplay, current-question and answer endpoints.
+- Added server-side timing, points, duplicate-answer protection and leaderboard ranking.
 - [Your change]
 
 ## [x.y.z] (Week 12): [Your summary]

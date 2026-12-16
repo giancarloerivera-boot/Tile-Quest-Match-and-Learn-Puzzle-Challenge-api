@@ -205,3 +205,8 @@ Every error uses one shape, with a code and a message. A response never shows a 
 - A player answers only the current question, only while the game is RUNNING, and only if they have a seat (403 otherwise). A second answer to the same question answers 409 `ALREADY_ANSWERED`.
 - The server measures the time. The client sends only `question_id` and `choice_id`, so it cannot edit its time or score.
 - Scoring: `points = round(1000 × (1 − elapsed / (2 × limit)))` for a correct answer, where `limit` is the level's `time_limit` in seconds (20 if the level has none). A wrong answer, or one at or after the limit, scores 0. Example:
+
+## How to run the tests
+npm.cmd test
+npm.cmd run test:coverage
+Tests use a separate database named <DB_NAME>_test, so your own data is never touched.

@@ -6,7 +6,7 @@ function pointsFor(question, isCorrect, elapsedMs) {
   if (!isCorrect) return 0;
   const limitSeconds = question.time_limit || 20;
   const limitMs = limitSeconds * 1000;
-  if (elapsedMs >= limitMs) return 0;
+  if (elapsedMs > limitMs) return 0;
   return Math.round(1000 * (1 - elapsedMs / (2 * limitMs)));
 }
 
