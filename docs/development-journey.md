@@ -44,6 +44,16 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - AI tools: I used GitHub Copilot in VS Code to write the first version of the gameplay code and the Postman folder, and Claude to review the code and help find the 500 error. I tested the endpoints and I can explain every line.
 
 ## M4 · Automated tests and server preparation
+- Dates worked: [e.g. Dec 15 to Dec 16, 2026] · Time spent: [hours]
+- Goal: Prepare the server for deployment and cover the API with automated tests.
+- What I built: helmet, CORS allow-list and trust proxy in app.js; DATABASE_URL and optional SSL in env.js; start:render script; Jest setup with a separate _test database; unit tests in tests/unit/ and HTTP tests in tests/api/ (auth, levels and questions, gameplay).
+- Evidence: PR #9 (deploy-prep) and PR #10 (tests) on my repository · fb8d175, 34f8c45, 610653b
+- Problem I hit: The boundary test for pointsFor failed because an answer at exactly the time limit (20,000 ms) returned 0.
+- How I solved it: The test found the bug. I decided the limit itself counts as on time, so I changed the guard from >= to > in pointsFor. At 20,000 ms it now gives 500 points, and 20,001 ms gives 0.
+- Decision I made and why: Counting the limit as on time matches the module's formula and its "1 ms late gives 0" rule. The cost is that a player at the last moment still gets half the base points.
+- Changes to my design set: none
+- What I would explain to a classmate: [one idea in your own words, for example why HTTP tests use a separate test database so my own data is never touched]
+- AI tools: Copilot drafted some of the tests. I reviewed them, decided the boundary rule, and can explain every line.
 
 ## M5 · API documentation and deployment
 
