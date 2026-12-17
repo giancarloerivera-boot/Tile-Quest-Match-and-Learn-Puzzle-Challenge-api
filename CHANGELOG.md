@@ -1,20 +1,10 @@
 # Changelog
 
-All notable changes, newest first.
+Notable changes, newest first. Version numbers follow `package.json`.
 
-## [x.y.z] (Weeks 15 to 16): [Your summary]
-- [Your change]
+## [1.0.0] (Weeks 10 to 16): SE1 backend release candidate
 
-## [x.y.z] (Week 14): [Your summary]
-- [Your change]
-
-## [x.y.z] (Week 13): [Your summary]
-- Added RUNNING gameplay, current-question and answer endpoints.
-- Added server-side timing, points, duplicate-answer protection and leaderboard ranking.
-- [Your change]
-
-## [x.y.z] (Week 12): [Your summary]
-- [Your change]
-
-## 1.0.0 (Weeks 10 to 11): foundation
-- [Your change]
+- Completed account authentication, role-based access, level and question management, timed gameplay, scoring, leaderboards, and Library Game Hub results.
+- Added API tests, deployment configuration, Swagger/OpenAPI documentation, user and SE2 guides, technical specification, and generated API and database references.
+- Added six build-specific diagrams under `docs/diagrams/`.
+- This is a local release candidate. No GitHub release has been published.
