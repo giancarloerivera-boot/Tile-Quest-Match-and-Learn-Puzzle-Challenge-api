@@ -206,20 +206,101 @@ Every error uses one shape, with a code and a message. A response never shows a 
 - The host moves to the next question with `current_position`. Only the next question is allowed (409 `NOT_NEXT_QUESTION`), and after the last one the answer is 409 `NO_MORE_QUESTIONS`.
 - A player answers only the current question, only while the game is RUNNING, and only if they have a seat (403 otherwise). A second answer to the same question answers 409 `ALREADY_ANSWERED`.
 - The server measures the time. The client sends only `question_id` and `choice_id`, so it cannot edit its time or score.
-- Scoring: `points = round(1000 × (1 − elapsed / (2 × limit)))` for a correct answer, where `limit` is the level's `time_limit` in seconds (20 if the level has none). A wrong answer, or one at or after the limit, scores 0. Example:
+- Scoring: `points = round(1000 × (1 − elapsed / (2 × limit)))` for a correct answer, where `limit` is the level's `time_limit` in seconds (20 if the level has none). A wrong answer, or one at or after the limit, scores 0. Example: limit 20 s, correct after 10 s gives 750 points.
+- Points are added inside one transaction with the answer, so two answers at the same moment never lose points.
+- The leaderboard ranks players by score. Tied players share a rank and the next rank is skipped (1, 2, 2, 4).
+- A game has a limit of players (`max_players`, 2 to 100, default 30). A full game answers 409.
+- A nickname is unique inside one game. A second player with the same nickname gets 409.
+- One account has one seat per game. Joining again returns the same seat with 200, with the same score.
+- New registrations always receive the PLAYER role. Only an ADMIN can change account roles.
+- An ADMIN cannot change their own role.
+- A wrong password and an unknown school ID give the same 401, so nobody can find out which accounts exist.
+
+## What "completed" means in my game
+
+A player completed the game when they answered every question of the level, even if some answers were wrong or late. The server sets `completed` when the player's last answer is saved, and checks every seat again when the host closes the game. `GET /results` reports this value.
+
+## How the code is organized
+
+A request goes through these layers, and each one has one job:
+
+| Folder | Job |
+|---|---|
+| `src/routes` | Maps a URL and a method to its guards, rules and controller |
+| `src/validators` | Checks every field of a request and names the field that fails |
+| `src/middlewares` | Identifies the caller from the token, checks roles, handles uploads and errors |
+| `src/controllers` | Reads the request and sends the response. Holds no game rules |
+| `src/services` | The rules: who may do what, and what conflicts |
+| `src/repositories` | The only place that talks to the database |
+| `src/models` | Sequelize models, one per table |
+| `src/security` | Password hashing and token signing |
+| `src/errors` | The error helpers and the map from database rules to answers |
+
+## Security
+
+- Passwords are stored only as bcrypt hashes. A password must be 8 to 72 characters and contain a letter and a number. The hash is never returned by any endpoint.
+- Login tokens are signed with `JWT_SECRET`. A token that was changed is rejected with 401.
+- A request body never decides a role or an owner. The server sets them.
+- The player-facing question never includes `is_correct`.
+- `?sort=` accepts only a fixed list of columns, and `?q=` is bound as a parameter.
+- Uploaded files are limited by type and size and are renamed by the server.
+- `.env` is never committed. `.env.example` lists every key with a placeholder.
+
+## Tables
+
+| Table | What it stores |
+|---|---|
+| `admin` | Administrator accounts (username, password hash, role) |
+| `player` | Player accounts with total score, current level and lives |
+| `level` | Game levels with difficulty, tile count, time limit, cover picture and the host who owns it |
+| `puzzle` | One puzzle per level with the number of required pairs |
+| `question` | Quiz questions for each level, with a position |
+| `choice` | The choices of a question. The database allows only one correct choice per question |
+| `game_progress` | Each player's score and completion per level |
+| `users` | School accounts with school ID, email, role and a bcrypt password hash |
+| `game_session` | A game with its six-digit join code, host, level, player limit, status, current question and its start time |
+| `seat` | A player's seat in a game session with nickname, score and completed |
+| `answer` | One answer per seat per question, with the choice, whether it was correct, the time taken and the points |
+
+## Testing with Postman
+
+The collection is in the `postman` folder: **Tile-Quest-API.postman_collection.json**, with 75 requests.
+
+1. Start the API with `npm run dev`.
+2. In Postman, click **Import** and choose the collection file from the `postman` folder.
+3. Open the collection and check that `baseUrl` is set to `http://localhost:3001/api/v1`.
+4. Open **Run collection** and click **Run**. The **Log in** folder runs first and saves a token for each role.
+
+The collection has six folders: Log in, Accounts, Levels (Module 1), Sessions and players (Module 2), Question bank, and Play a whole game. The tests check the expected status codes, error codes, account roles and response fields. "Play a whole game" creates a level with two questions, plays it with two players, and checks the leaderboard and `/results`.
+
+For a clean run, rebuild the database first with `npm run db:reset`. You can also run the collection from the command line:
+
+```bash
+npx newman run postman/Tile-Quest-API.postman_collection.json
+```
+
+For the cover upload requests, use the files in `postman/fixtures/` (form-data, key `cover`, type File).
 
 ## How to run the tests
-npm.cmd test
-npm.cmd run test:coverage
-Tests use a separate database named <DB_NAME>_test, so your own data is never touched.
+
+Tests use Jest and supertest.
+
+```bash
+npm test                # run every test
+npm run test:coverage   # run every test and show which lines ran
+```
+
+Tests use a separate database named `<DB_NAME>_test`, which is rebuilt from the migrations and the seed data on every run, so your own data is never touched. On Windows PowerShell, use `npm.cmd` instead of `npm` if scripts are blocked.
 
 ## Live API
 
-Base URL: <https://tilequest-api-erivera-sg.onrender.com/api/v1>
+Live API: https://tilequest-api-erivera-sg.onrender.com/api/v1
 
 - Health: <https://tilequest-api-erivera-sg.onrender.com/api/v1/health>
 - Swagger UI: <https://tilequest-api-erivera-sg.onrender.com/api/v1/docs/>
 - OpenAPI 3: <https://tilequest-api-erivera-sg.onrender.com/api/v1/openapi.json>
+
+The free web service sleeps after 15 minutes without requests, so the first request can take about a minute. The live database has no seed data: the first ADMIN account is made from the `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD` settings.
 
 ## API documentation
 
@@ -230,15 +311,34 @@ enter the returned bearer token to try protected endpoints.
 
 ## Deploying to Render
 
-[`render.yaml`](./render.yaml) defines the existing Oregon web service, its
-Singapore replacement, and the PostgreSQL database. The API must be in the
-database's region to use Render's private network. The Oregon service is kept
-temporarily; switch clients to the Singapore URL above before removing it.
-Provide values for `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and
-`ADMIN_PASSWORD` for the Singapore service. `ADMIN_PASSWORD` must be at least
-12 characters. Verify `<service-url>/api/v1/health` after deployment.
+[`render.yaml`](./render.yaml) defines the web service and its PostgreSQL database. Both must be in the same region (Singapore) so the API can use Render's private network.
 
-The free web service may sleep after inactivity, so its first request after a
-sleep can take longer while it starts. The free PostgreSQL database has a
-limited lifetime; check the current Render plan details before relying on it
-for persistent data.
+1. On render.com, sign in with GitHub, choose **New**, then **Blueprint**, and select this repository.
+2. Type the four values that are not stored in the file: `HUB_API_KEY` (a long random key), `CORS_ORIGINS`, `ADMIN_SCHOOL_ID` (for example `2026-0001`) and `ADMIN_PASSWORD` (at least 12 characters). Then click **Apply**.
+3. Watch the logs. The service runs the migrations, creates the first admin, and starts.
+4. Open `<service-url>/api/v1/health`. It should answer `"database": "up"`.
+
+The free PostgreSQL database expires 30 days after it is created, so check the date in the Render dashboard.
+
+## Database scripts
+
+| Command | What it does |
+|---|---|
+| npm run db:migrate | Runs migrations that have not run yet |
+| npm run db:migrate:status | Lists every migration as up or down |
+| npm run db:seed | Loads the seed data |
+| npm run db:check | Counts the rows in every table |
+| npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
+| npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Demo accounts
+
+The seeders create these accounts for testing. They all share one demo password, `User1234`. It exists only for local testing and is stored as a bcrypt hash.
+
+| school_id | Role |
+|---|---|
+| 2099-0001 | HOST |
+| 2099-0002 | PLAYER |
+| 2099-0003 | HOST |
+| 2099-0004 | PLAYER |
+| 2099-0005 | ADMIN |
