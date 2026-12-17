@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 820" role="img" aria-labelledby="title desc">
+  <title id="title">Gameplay answer activity</title>
+  <desc id="desc">The API validates an answer against session state, checks the player seat and choice, computes score using server timing, saves transactionally, and reports completion.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker>
+    <style>
+      .step{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:12}.decision{fill:#fff7ed;stroke:#c2410c;stroke-width:2}.end{fill:#ecfdf5;stroke:#047857;stroke-width:2}
+      .line{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow)}.text{font:15px Arial,sans-serif;fill:#0f172a}.strong{font:700 15px Arial,sans-serif;fill:#0f172a}.title{font:700 21px Arial,sans-serif;fill:#0f172a}
+    </style>
+  </defs>
+  <rect width="900" height="820" fill="#fff"/>
+  <text x="450" y="34" text-anchor="middle" class="title">Activity - submit one gameplay answer</text>
+  <circle cx="450" cy="75" r="13" fill="#0f172a"/>
+  <rect x="290" y="110" width="320" height="58" class="step"/><text x="450" y="145" text-anchor="middle" class="strong">Receive question_id and choice_id</text>
+  <path d="M450 88V110M450 168V195" class="line"/>
+  <polygon points="450,195 560,250 450,305 340,250" class="decision"/><text x="450" y="245" text-anchor="middle" class="strong">Game running, correct</text><text x="450" y="265" text-anchor="middle" class="text">question, and seated player?</text>
+  <path d="M340 250H155V345" class="line"/><text x="222" y="238" class="text">No</text>
+  <rect x="45" y="345" width="220" height="60" class="step"/><text x="155" y="370" text-anchor="middle" class="strong">Return a domain error</text><text x="155" y="391" text-anchor="middle" class="text">401 / 403 / 404 / 409</text>
+  <path d="M155 405V735" class="line"/>
+  <path d="M560 250H735V345" class="line"/><text x="610" y="238" class="text">Yes</text>
+  <rect x="625" y="345" width="220" height="70" class="step"/><text x="735" y="372" text-anchor="middle" class="strong">Measure elapsed time</text><text x="735" y="395" text-anchor="middle" class="text">and check selected choice</text>
+  <path d="M735 415V445" class="line"/>
+  <rect x="625" y="445" width="220" height="70" class="step"/><text x="735" y="472" text-anchor="middle" class="strong">Calculate points on server</text><text x="735" y="495" text-anchor="middle" class="text">wrong or late answer: zero</text>
+  <path d="M735 515V545" class="line"/>
+  <rect x="625" y="545" width="220" height="72" class="step"/><text x="735" y="572" text-anchor="middle" class="strong">Save answer and increment</text><text x="735" y="595" text-anchor="middle" class="text">seat score in one transaction</text>
+  <path d="M625 581H450V650" class="line"/>
+  <rect x="290" y="650" width="320" height="60" class="step"/><text x="450" y="675" text-anchor="middle" class="strong">Check whether all level questions</text><text x="450" y="696" text-anchor="middle" class="text">have been answered by this seat</text>
+  <path d="M450 710V735" class="line"/>
+  <rect x="330" y="735" width="240" height="55" class="end" rx="26"/><text x="450" y="768" text-anchor="middle" class="strong">Return answer result (201)</text>
+</svg>

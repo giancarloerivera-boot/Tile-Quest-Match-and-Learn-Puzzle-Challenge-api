@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-labelledby="title desc">
+  <title id="title">Tile Quest API use cases</title>
+  <desc id="desc">Players authenticate and play, hosts manage levels and sessions, admins manage accounts, and the Library Game Hub reads finished results.</desc>
+  <defs>
+    <style>
+      .system{fill:#f8fafc;stroke:#334155;stroke-width:2;rx:20}.use{fill:#eff6ff;stroke:#2563eb;stroke-width:2}.actor{stroke:#0f172a;stroke-width:3;fill:none}.link{stroke:#64748b;stroke-width:1.6}
+      .label{font:700 16px Arial,sans-serif;fill:#0f172a}.small{font:14px Arial,sans-serif;fill:#334155}.title{font:700 22px Arial,sans-serif;fill:#0f172a}
+    </style>
+  </defs>
+  <rect width="1000" height="600" fill="#fff"/>
+  <text x="500" y="34" text-anchor="middle" class="title">Tile Quest - system use cases</text>
+  <rect x="245" y="70" width="560" height="490" class="system"/>
+  <text x="525" y="100" text-anchor="middle" class="label">Tile Quest API</text>
+  <ellipse cx="505" cy="155" rx="150" ry="34" class="use"/><text x="505" y="161" text-anchor="middle" class="label">Register, log in, inspect account</text>
+  <ellipse cx="505" cy="235" rx="150" ry="34" class="use"/><text x="505" y="241" text-anchor="middle" class="label">Join game and submit answers</text>
+  <ellipse cx="505" cy="315" rx="150" ry="34" class="use"/><text x="505" y="321" text-anchor="middle" class="label">View question and leaderboard</text>
+  <ellipse cx="505" cy="395" rx="150" ry="34" class="use"/><text x="505" y="401" text-anchor="middle" class="label">Manage levels and question bank</text>
+  <ellipse cx="505" cy="475" rx="150" ry="34" class="use"/><text x="505" y="481" text-anchor="middle" class="label">Create, run, and close a game</text>
+  <ellipse cx="505" cy="535" rx="150" ry="28" class="use"/><text x="505" y="541" text-anchor="middle" class="label">Read finished-game results</text>
+  <g class="actor">
+    <circle cx="100" cy="210" r="15"/><path d="M100 225V270M75 242H125M100 270L78 300M100 270L122 300"/>
+    <circle cx="100" cy="390" r="15"/><path d="M100 405V450M75 422H125M100 450L78 480M100 450L122 480"/>
+    <circle cx="900" cy="210" r="15"/><path d="M900 225V270M875 242H925M900 270L878 300M900 270L922 300"/>
+    <circle cx="900" cy="410" r="15"/><path d="M900 425V470M875 442H925M900 470L878 500M900 470L922 500"/>
+  </g>
+  <text x="100" y="325" text-anchor="middle" class="label">Player</text>
+  <text x="100" y="505" text-anchor="middle" class="label">Host</text>
+  <text x="900" y="325" text-anchor="middle" class="label">Admin</text>
+  <text x="900" y="525" text-anchor="middle" class="label">Library Game Hub</text>
+  <path d="M125 242L355 155M125 250L355 235M125 258L355 315" class="link"/>
+  <path d="M125 420L355 395M125 430L355 475" class="link"/>
+  <path d="M875 242L655 155M875 250L655 395M875 258L655 475" class="link"/>
+  <path d="M875 450L655 535" class="link"/>
+</svg>

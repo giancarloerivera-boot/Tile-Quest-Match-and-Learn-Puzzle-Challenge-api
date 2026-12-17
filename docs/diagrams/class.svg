@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 900" role="img" aria-labelledby="title desc">
+  <title id="title">Tile Quest domain class diagram</title>
+  <desc id="desc">Current Sequelize models and their associations for users, levels, sessions, seats, questions, choices, and answers.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker>
+    <style>
+      .card{fill:#fff;stroke:#1d4ed8;stroke-width:2}.head{fill:#dbeafe}.edge{stroke:#475569;stroke-width:2;fill:none;marker-end:url(#arrow)}
+      .name{font:700 17px Arial,sans-serif;fill:#0f172a}.attr{font:14px Arial,sans-serif;fill:#334155}.rel{font:13px Arial,sans-serif;fill:#475569}.title{font:700 22px Arial,sans-serif;fill:#0f172a}
+    </style>
+  </defs>
+  <rect width="1220" height="900" fill="#fff"/>
+  <text x="610" y="32" text-anchor="middle" class="title">Current Sequelize domain model</text>
+  <path d="M320 135H450M750 135H880M160 225V390M1020 225V340H320V465M610 225V390M750 465H880M610 555V690M1020 555L700 690M320 465L450 690" class="edge"/>
+  <text x="340" y="125" class="rel">owns 0..*</text><text x="765" y="125" class="rel">hosts 0..*</text>
+  <text x="165" y="310" class="rel">joins 0..*</text><text x="760" y="330" class="rel">has 0..*</text>
+  <text x="615" y="310" class="rel">contains</text><text x="760" y="455" class="rel">has choices</text>
+  <text x="340" y="455" class="rel">submits</text><text x="615" y="610" class="rel">answers</text>
+  <g transform="translate(20 55)">
+    <rect width="300" height="170" class="card"/><rect width="300" height="38" class="head"/>
+    <text x="150" y="25" text-anchor="middle" class="name">User</text><text x="14" y="62" class="attr">PK user_id</text><text x="14" y="84" class="attr">school_id, full_name, email</text><text x="14" y="106" class="attr">role, password_hash</text><text x="14" y="128" class="attr">created_at</text><text x="14" y="153" class="attr">1 account per school_id/email</text>
+  </g>
+  <g transform="translate(450 55)">
+    <rect width="300" height="170" class="card"/><rect width="300" height="38" class="head"/>
+    <text x="150" y="25" text-anchor="middle" class="name">Level</text><text x="14" y="62" class="attr">PK level_id; FK host_id -&gt; User</text><text x="14" y="84" class="attr">level_number (unique)</text><text x="14" y="106" class="attr">difficulty, tile_count, time_limit</text><text x="14" y="128" class="attr">cover_picture</text><text x="14" y="153" class="attr">has many Questions / Sessions</text>
+  </g>
+  <g transform="translate(880 55)">
+    <rect width="320" height="170" class="card"/><rect width="320" height="38" class="head"/>
+    <text x="160" y="25" text-anchor="middle" class="name">GameSession</text><text x="14" y="62" class="attr">PK session_id; unique session_code</text><text x="14" y="84" class="attr">FK host_id -&gt; User; level_id -&gt; Level</text><text x="14" y="106" class="attr">status, max_players</text><text x="14" y="128" class="attr">current_position, question_started_at</text><text x="14" y="153" class="attr">has many Seats</text>
+  </g>
+  <g transform="translate(20 390)">
+    <rect width="300" height="165" class="card"/><rect width="300" height="38" class="head"/>
+    <text x="150" y="25" text-anchor="middle" class="name">Seat</text><text x="14" y="62" class="attr">PK seat_id</text><text x="14" y="84" class="attr">FK session_id -&gt; GameSession</text><text x="14" y="106" class="attr">FK user_id -&gt; User</text><text x="14" y="128" class="attr">nickname, score, completed</text><text x="14" y="150" class="attr">unique user/session and nickname/session</text>
+  </g>
+  <g transform="translate(450 390)">
+    <rect width="300" height="165" class="card"/><rect width="300" height="38" class="head"/>
+    <text x="150" y="25" text-anchor="middle" class="name">Question</text><text x="14" y="62" class="attr">PK question_id; FK level_id -&gt; Level</text><text x="14" y="84" class="attr">question_text, position</text><text x="14" y="106" class="attr">unique level/position</text><text x="14" y="128" class="attr">has many Choices</text><text x="14" y="150" class="attr">has many Answers</text>
+  </g>
+  <g transform="translate(880 390)">
+    <rect width="320" height="165" class="card"/><rect width="320" height="38" class="head"/>
+    <text x="160" y="25" text-anchor="middle" class="name">Choice</text><text x="14" y="62" class="attr">PK choice_id</text><text x="14" y="84" class="attr">FK question_id -&gt; Question</text><text x="14" y="106" class="attr">choice_text, is_correct</text><text x="14" y="128" class="attr">question deletion cascades</text><text x="14" y="150" class="attr">has many Answers</text>
+  </g>
+  <g transform="translate(450 690)">
+    <rect width="300" height="170" class="card"/><rect width="300" height="38" class="head"/>
+    <text x="150" y="25" text-anchor="middle" class="name">Answer</text><text x="14" y="62" class="attr">PK answer_id</text><text x="14" y="84" class="attr">FK seat_id, question_id, choice_id</text><text x="14" y="106" class="attr">is_correct, elapsed_ms, points</text><text x="14" y="128" class="attr">answered_at</text><text x="14" y="153" class="attr">unique seat/question</text>
+  </g>
+</svg>

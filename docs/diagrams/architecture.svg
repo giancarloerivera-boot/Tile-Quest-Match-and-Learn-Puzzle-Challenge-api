@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680" role="img" aria-labelledby="title desc">
+  <title id="title">Tile Quest API request architecture</title>
+  <desc id="desc">HTTP requests pass through Express middleware, routes and validators, controllers, services, repositories and Sequelize models to PostgreSQL.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker>
+    <style>
+      .box{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:12}.db{fill:#ecfdf5;stroke:#047857;stroke-width:2;rx:12}.side{fill:#fff7ed;stroke:#c2410c;stroke-width:2;rx:12}
+      .line{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow)}.title{font:700 20px Arial,sans-serif;fill:#0f172a}.label{font:700 16px Arial,sans-serif;fill:#0f172a}.small{font:14px Arial,sans-serif;fill:#334155}
+    </style>
+  </defs>
+  <rect width="1000" height="680" fill="#fff"/>
+  <text x="500" y="30" text-anchor="middle" class="title">Tile Quest API - request architecture</text>
+  <rect x="340" y="50" width="320" height="60" class="side"/>
+  <text x="500" y="76" text-anchor="middle" class="label">Clients</text><text x="500" y="98" text-anchor="middle" class="small">Player / Host / Admin / Library Game Hub</text>
+  <rect x="290" y="140" width="420" height="70" class="box"/>
+  <text x="500" y="168" text-anchor="middle" class="label">Express app and middleware</text><text x="500" y="192" text-anchor="middle" class="small">Helmet, CORS, JSON, JWT or Hub key, uploads, error handler</text>
+  <rect x="290" y="240" width="420" height="70" class="box"/>
+  <text x="500" y="269" text-anchor="middle" class="label">Routes, guards and validators</text><text x="500" y="292" text-anchor="middle" class="small">Match URL; authorize role; validate and normalize input</text>
+  <rect x="290" y="340" width="420" height="60" class="box"/>
+  <text x="500" y="377" text-anchor="middle" class="label">Controllers</text>
+  <rect x="290" y="430" width="420" height="60" class="box"/>
+  <text x="500" y="467" text-anchor="middle" class="label">Services - ownership, state transitions, scoring, transactions</text>
+  <rect x="290" y="520" width="420" height="60" class="box"/>
+  <text x="500" y="557" text-anchor="middle" class="label">Repositories and Sequelize models</text>
+  <rect x="360" y="610" width="280" height="50" class="db"/>
+  <text x="500" y="641" text-anchor="middle" class="label">PostgreSQL</text>
+  <path d="M500 110V140" class="line"/><path d="M500 210V240" class="line"/><path d="M500 310V340" class="line"/>
+  <path d="M500 400V430" class="line"/><path d="M500 490V520" class="line"/><path d="M500 580V610" class="line"/>
+  <rect x="25" y="245" width="205" height="90" class="side"/>
+  <text x="127" y="278" text-anchor="middle" class="label">Hub results route</text><text x="127" y="303" text-anchor="middle" class="small">X-Hub-Key guard</text><text x="127" y="323" text-anchor="middle" class="small">GET /results</text>
+  <path d="M230 290H290" class="line"/>
+  <rect x="770" y="245" width="205" height="90" class="side"/>
+  <text x="872" y="278" text-anchor="middle" class="label">Cover file storage</text><text x="872" y="303" text-anchor="middle" class="small">Server-named PNG/JPEG</text><text x="872" y="323" text-anchor="middle" class="small">Static /uploads path</text>
+  <path d="M710 275H770" class="line"/>
+</svg>
