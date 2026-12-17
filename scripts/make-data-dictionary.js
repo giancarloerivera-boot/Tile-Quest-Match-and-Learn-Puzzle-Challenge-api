@@ -28,7 +28,14 @@ async function main() {
   const keep = oldDescriptions();
   const tables = (await q(`SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'
     AND tablename NOT IN ('SequelizeMeta', 'SequelizeData') ORDER BY tablename`)).map((t) => t.name);
-  const lines = ['# Data dictionary', '', `Generated from the database by \`npm run docs:dictionary\` on ${new Date().toISOString().slice(0, 10)}, then described by hand.`, ''];
+  const lines = [
+    '# Data dictionary',
+    '',
+    `Generated from the database by \`npm run docs:dictionary\` on ${new Date().toISOString().slice(0, 10)}, then described by hand.`,
+    '',
+    'The seven tables used by the current API are `users`, `level`, `question`, `choice`, `game_session`, `seat`, and `answer`. `admin`, `player`, `puzzle`, and `game_progress` remain from the initial schema and are not used by current API models. The database-level `users.role` default is retained from that schema; the registration service explicitly assigns `PLAYER`.',
+    '',
+  ];
   for (const table of tables) {
     const cols = await q(`SELECT column_name, data_type, character_maximum_length AS len, is_nullable, column_default
       FROM information_schema.columns WHERE table_schema = 'public' AND table_name = '${table}' ORDER BY ordinal_position`);
@@ -40,6 +47,7 @@ async function main() {
       const type = col.len ? `${col.data_type}(${col.len})` : col.data_type;
       const rules = cons.filter((c) => c.col === col.column_name)
         .map((c) => ({ p: 'PK', f: `FK ${c.def.replace(/^FOREIGN KEY \(\w+\) /, '')}`, u: `UNIQUE (${c.conname})`, c: `CHECK (${c.conname})` }[c.contype]))
+        .filter(Boolean)
         .join('; ');
       const description = keep[`${table}.${col.column_name}`] || '[Your description]';
       let def = col.column_default || '';

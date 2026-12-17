@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" role="img" aria-labelledby="title desc">
+  <title id="title">Gameplay answer sequence</title>
+  <desc id="desc">A player retrieves a current question and submits a choice; the API validates and scores it on the server and persists the answer and seat score.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker>
+    <style>
+      .part{fill:#dbeafe;stroke:#1d4ed8;stroke-width:2;rx:8}.lifeline{stroke:#94a3b8;stroke-dasharray:6 6;stroke-width:2}
+      .msg{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow)}.label{font:14px Arial,sans-serif;fill:#0f172a}.name{font:700 16px Arial,sans-serif;fill:#0f172a}.title{font:700 21px Arial,sans-serif;fill:#0f172a}
+    </style>
+  </defs>
+  <rect width="1100" height="700" fill="#fff"/>
+  <text x="550" y="34" text-anchor="middle" class="title">Sequence - retrieve a question and submit an answer</text>
+  <g>
+    <rect x="65" y="65" width="170" height="55" class="part"/><text x="150" y="98" text-anchor="middle" class="name">Player client</text>
+    <rect x="335" y="65" width="190" height="55" class="part"/><text x="430" y="98" text-anchor="middle" class="name">Express API</text>
+    <rect x="605" y="65" width="190" height="55" class="part"/><text x="700" y="98" text-anchor="middle" class="name">Gameplay service</text>
+    <rect x="875" y="65" width="170" height="55" class="part"/><text x="960" y="98" text-anchor="middle" class="name">PostgreSQL</text>
+  </g>
+  <path d="M150 120V650M430 120V650M700 120V650M960 120V650" class="lifeline"/>
+  <path d="M150 160H430" class="msg"/><text x="290" y="151" text-anchor="middle" class="label">GET /sessions/{code}/question</text>
+  <path d="M430 205H700" class="msg"/><text x="565" y="196" text-anchor="middle" class="label">authenticate; validate code; get current question</text>
+  <path d="M700 250H960" class="msg"/><text x="830" y="241" text-anchor="middle" class="label">read session, level, question, choices</text>
+  <path d="M960 290H700" class="msg"/><text x="830" y="281" text-anchor="middle" class="label">question and choices (no correct flag)</text>
+  <path d="M700 330H430" class="msg"/><text x="565" y="321" text-anchor="middle" class="label">question response data</text>
+  <path d="M430 370H150" class="msg"/><text x="290" y="361" text-anchor="middle" class="label">200 current question</text>
+  <path d="M150 435H430" class="msg"/><text x="290" y="426" text-anchor="middle" class="label">POST /answers: question_id, choice_id</text>
+  <path d="M430 480H700" class="msg"/><text x="565" y="471" text-anchor="middle" class="label">validate session, seat, current question</text>
+  <path d="M700 525H960" class="msg"/><text x="830" y="516" text-anchor="middle" class="label">transaction: insert answer; increment seat score</text>
+  <path d="M960 565H700" class="msg"/><text x="830" y="556" text-anchor="middle" class="label">saved answer</text>
+  <path d="M700 600H430" class="msg"/><text x="565" y="591" text-anchor="middle" class="label">correctness, elapsed time, points, completion</text>
+  <path d="M430 640H150" class="msg"/><text x="290" y="631" text-anchor="middle" class="label">201 answer result</text>
+</svg>

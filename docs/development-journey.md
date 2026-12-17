@@ -1,4 +1,4 @@
-# Development journey: [your game title] API
+# Development journey: Tile Quest Match and Learn Puzzle Challenge API
 
 Student: Gian Carlo D. Erivera · BSCS 3-1 · Group: Group 4
 
@@ -15,7 +15,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Decision I made and why: Register never reads a role from the request. The validator has no rule for role, and the controller only uses fields that passed a rule, so a client cannot make itself an ADMIN. The cost is that every promotion has to be done by an admin. I also limited passwords to 72 bytes, because bcrypt only reads the first 72.
 - Changes to my design set: users has a new password_hash column (STRING(60), nullable). I added a demo ADMIN account to the users table, because my seeded admin table is separate from users.
 - What I would explain to a classmate: A wrong password and an unknown school ID must give the same 401 and the same message, so nobody can find out which accounts exist. A token has three parts, and anyone can read the payload, but nobody can change it without JWT_SECRET, because the signature would no longer match.
-- AI Tools i ask some of help in Claude AI
+- AI tools: I asked Claude AI for help.
 
 ## M2 · The question bank
 
@@ -28,7 +28,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Decision I made and why: Questions cannot change after a level is used by a game, because changing the frozen question set would change gameplay results. Other hosts receive 403 before nested question operations, and a missing question or level returns the existing 404 shape.
 - Changes to my design set: Added `question` and `choice` tables, `position` and `cover_picture` columns, and one-correct-choice plus level-position constraints.
 - What I would explain to a classmate: Offset pagination is `offset = (page - 1) * limit`, sort names come only from an allow-list, and search values are bound as parameters. Transactions keep question and choice data consistent, eager loading avoids a query per question, and uploads keep client filenames and unsafe content out of server storage.
-- AI Tools i ask some of help in Claude AI
+- AI tools: I asked Claude AI for help.
 
 ## M3 · Gameplay
 
@@ -39,12 +39,12 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Problem I hit: `GET /sessions/:code/question` and `GET /sessions/:code/leaderboard` answered 500, and 19 checks failed in my "Play a whole game" folder. Postman only said "Cannot read properties of undefined", which hid the real error.
 - How I solved it: I ran the whole collection with newman and read the list of failures, then looked at the server log, which said `gameplayService.getQuestion is not a function`. When I changed the `leaderboard` function I had pasted over the whole `gameplay.service.js` file, so the other functions were gone. I restored the file from an earlier commit, kept the new rank code, and then `npm run check` showed lines I and J green. I learned to read the server log first and to check with `git diff` before I commit.
 - Decision I made and why: The server measures the time from `question_started_at`, and the client sends only `question_id` and `choice_id`, because anything a client sends can be edited. The cost is that a slow network counts against the player. Points are added with `increment` inside the same transaction as the answer, so two answers at once cannot lose points. A player is completed when they answered every question of the level. Wrong or late answers score 0, and I wrote the formula in the README.
-- Changes to my design set: New table `answer`. New columns `current_position` and `question_started_at` on `game_session`. A third game status, RUNNING. New endpoints for the question, the answers and the leaderboard. Week 7 endpoints changed or dropped: [none, or list them].
+- Changes to my design set: New table `answer`. New columns `current_position` and `question_started_at` on `game_session`. A third game status, RUNNING. New endpoints for the question, the answers and the leaderboard. No Week 7 endpoint changes or removals are recorded for this milestone.
 - What I would explain to a classmate: Why the server decides the time and the score, and why UNIQUE (seat_id, question_id) gives one answer per player per question: the database answers 409 even if two requests arrive at the same time. Ties share a rank, so the ranks go 1, 2, 2, 4.
 - AI tools: I used GitHub Copilot in VS Code to write the first version of the gameplay code and the Postman folder, and Claude to review the code and help find the 500 error. I tested the endpoints and I can explain every line.
 
 ## M4 · Automated tests and server preparation
-- Dates worked: [e.g. Dec 15 to Dec 16, 2026] · Time spent: 4 hours
+- Dates worked: Not recorded · Time spent: 4 hours
 - Goal: Prepare the server for deployment and cover the API with automated tests.
 - What I built: helmet, CORS allow-list and trust proxy in app.js; DATABASE_URL and optional SSL in env.js; start:render script; Jest setup with a separate _test database; unit tests in tests/unit/ and HTTP tests in tests/api/ (auth, levels and questions, gameplay).
 - Evidence: PR #9 (deploy-prep) and PR #10 (tests) on my repository · fb8d175, 34f8c45, 610653b
@@ -52,12 +52,12 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - How I solved it: The test found the bug. I decided the limit itself counts as on time, so I changed the guard from >= to > in pointsFor. At 20,000 ms it now gives 500 points, and 20,001 ms gives 0.
 - Decision I made and why: Counting the limit as on time matches the module's formula and its "1 ms late gives 0" rule. The cost is that a player at the last moment still gets half the base points.
 - Changes to my design set: none
-- What I would explain to a classmate: [one idea in your own words, for example why HTTP tests use a separate test database so my own data is never touched]
+- What I would explain to a classmate: HTTP tests use a separate test database, so resetting test data does not delete a developer's local game data.
 - AI tools: Copilot drafted some of the tests. I reviewed them, decided the boundary rule, and can explain every line.
 
 ## M5 · API documentation and deployment
 
-- Dates worked: Dec 17, 2026 · Time spent: [record your time]
+- Dates worked: Dec 17, 2026 · Time spent: not tracked
 - Goal: Document every API endpoint and prepare the service for deployment.
 - What I built: Mounted the docs routes before authentication middleware. Expanded the OpenAPI 3 document to cover the API routes, request fields, validation limits, authentication, and response schemas. Added the matching API documentation tests and local Swagger/OpenAPI and Render setup instructions to the README.
 - Evidence: Local Swagger UI at `/api/v1/docs/` and the OpenAPI document at `/api/v1/openapi.json`.
@@ -69,5 +69,16 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - AI tools: Copilot helped update the OpenAPI document and tests; I checked the documented paths and field limits against the route validators and controllers.
 
 ## M6 · The SE1 portfolio and the release
+
+- Dates worked: Dec 17, 2026 · Time spent: not tracked
+- Goal: Explain the built API and its design clearly enough for assessment, maintenance, and the SE2 frontend handoff.
+- What I built: Completed the technical specification, user guide, and SE2 handoff. Generated the data dictionary from the migrated PostgreSQL schema and the endpoint reference from the OpenAPI contract. Added six SVG diagrams for the use cases, classes, answer flow, game activity, data relationships, and request architecture. Added npm scripts to regenerate both references and updated the changelog.
+- Evidence: Local files in `docs/`, the generated references, and the six diagrams. Jest passes 37 tests in 9 suites with 77.22% line coverage. The work remains local at the user's request; no commit, push, or GitHub release was made.
+- Problem I hit: The starter documents had placeholders and did not describe the actual built API. The database also retains four tables from an earlier design that are not used by the current API.
+- How I solved it: Checked the current routes, OpenAPI file, Sequelize schema, and migrations. Generated the references from their source data, described the retained legacy tables accurately, and drew diagrams from the implemented relationships and request flow.
+- Decision I made and why: Keep OpenAPI and the database schema as the source for generated references, and keep the field/table descriptions in the generated dictionary so they survive regeneration. The documentation distinguishes current API tables from retained legacy tables.
+- Changes to my design set: No runtime database changes. Added portfolio documentation, generated references, diagram assets, changelog details, and documentation-generation scripts.
+- What I would explain to a classmate: The generated API reference comes from the same OpenAPI file used by Swagger UI, while the data dictionary is generated from PostgreSQL; hand-written descriptions explain the meaning of each persisted field.
+- AI tools: Copilot assisted in preparing the documentation and diagrams; repository routes, models, migrations, and the OpenAPI contract were used to check the technical details.
 
 ## M7 · The Test Report
