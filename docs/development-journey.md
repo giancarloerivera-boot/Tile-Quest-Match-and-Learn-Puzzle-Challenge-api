@@ -57,7 +57,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M5 · API documentation and deployment
 
-- Dates worked: Dec 17, 2026 · Time spent: not tracked
+- Dates worked: Dec 17, 2026 · Time spent: 5 hours
 - Goal: Document every API endpoint and prepare the service for deployment.
 - What I built: Mounted the docs routes before authentication middleware. Expanded the OpenAPI 3 document to cover the API routes, request fields, validation limits, authentication, and response schemas. Added the matching API documentation tests and local Swagger/OpenAPI and Render setup instructions to the README.
 - Evidence: Local Swagger UI at `/api/v1/docs/` and the OpenAPI document at `/api/v1/openapi.json`.
@@ -70,7 +70,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M6 · The SE1 portfolio and the release
 
-- Dates worked: Dec 17, 2026 · Time spent: not tracked
+- Dates worked: Dec 17, 2026 · Time spent: 5 hours
 - Goal: Explain the built API and its design clearly enough for assessment, maintenance, and the SE2 frontend handoff.
 - What I built: Completed the technical specification, user guide, and SE2 handoff. Generated the data dictionary from the migrated PostgreSQL schema and the endpoint reference from the OpenAPI contract. Added six SVG diagrams for the use cases, classes, answer flow, game activity, data relationships, and request architecture. Added npm scripts to regenerate both references and updated the changelog.
 - Evidence: Local files in `docs/`, the generated references, and the six diagrams. Jest passes 37 tests in 9 suites with 77.22% line coverage. The work remains local at the user's request; no commit, push, or GitHub release was made.
@@ -82,3 +82,14 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - AI tools: Copilot assisted in preparing the documentation and diagrams; repository routes, models, migrations, and the OpenAPI contract were used to check the technical details.
 
 ## M7 · The Test Report
+
+- Dates worked: Dec 17, 2026 · Time spent: 5 hours
+- Goal: Record what the API tests demonstrate, what remains untested, and the evidence available for the SE1 test report.
+- What I built: Prepared the test report in `docs/Erivera, Gian Carlo D_TestReport.pdf`. Recorded the 37 passing Jest tests across 9 suites, the 74.75% statement, 47.98% branch, 70.96% function, and 77.22% line coverage, plus the test plan, coverage analysis, historical defects, CI status, and live probe results.
+- Evidence: `npm run test:coverage` passed 37/37 tests on the local build. Read-only live checks returned 200 for `/health`, `/game-info`, `/docs/`, and `/openapi.json`; `/results` without its Hub key returned 401 `HUB_KEY_REQUIRED`. Allowed/unlisted CORS and malformed JSON checks also matched the expected responses. The latest observed GitHub Actions run on `main` succeeded for `66ee742`, but its scorecard only reported A–G and it is not the local HEAD.
+- Problem I hit: Postman/Newman was not run, no live credentials or Hub key were available for authenticated gameplay/results, and screenshots from the user's screen were not available. The full local `npm run check` was not run because its database reset would erase the configured development database.
+- How I solved it: Ran the Jest coverage suite against its isolated test database, inspected the Postman collection without claiming execution, and used only read-only or invalid-body live probes. Unavailable manual, authenticated, and screenshot evidence is marked as not run rather than reported as passing.
+- Decision I made and why: Keep planned tests distinct from executed tests. Coverage shows which code ran, not whether all behavior is correct; the two lowest-coverage files are unused legacy code, while the active Hub route and middleware have HTTP coverage.
+- Changes to my design set: No API or database design changes. Added the test report as a documentation deliverable.
+- What I would explain to a classmate: Supertest exercises HTTP routes against a separate test database, while unit tests mock repositories to isolate business rules. A passing automated suite does not replace manual collection runs, authenticated live smoke tests, or screenshots.
+- AI tools: Copilot assisted with organizing the test evidence and drafting the report; the reported automated and live results came from command output and direct HTTP responses.
