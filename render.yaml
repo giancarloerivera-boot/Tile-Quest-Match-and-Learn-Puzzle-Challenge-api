@@ -1,4 +1,4 @@
-# Render Blueprint: one free web service and one free PostgreSQL database.
+# Render Blueprint: the existing Oregon service, its Singapore replacement, and PostgreSQL.
 # In the Render dashboard: New > Blueprint > this repository. Render reads this file.
 # Set the two "name" values to customize your public addresses.
 services:

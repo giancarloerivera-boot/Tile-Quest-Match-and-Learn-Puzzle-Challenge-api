@@ -215,8 +215,11 @@ Tests use a separate database named <DB_NAME>_test, so your own data is never to
 
 ## Live API
 
-Not deployed yet. A live URL will be added after the Render service is deployed
-and verified.
+Base URL: <https://tilequest-api-erivera-sg.onrender.com/api/v1>
+
+- Health: <https://tilequest-api-erivera-sg.onrender.com/api/v1/health>
+- Swagger UI: <https://tilequest-api-erivera-sg.onrender.com/api/v1/docs/>
+- OpenAPI 3: <https://tilequest-api-erivera-sg.onrender.com/api/v1/openapi.json>
 
 ## API documentation
 
@@ -227,12 +230,13 @@ enter the returned bearer token to try protected endpoints.
 
 ## Deploying to Render
 
-[`render.yaml`](./render.yaml) defines the Render Blueprint for the web service
-and PostgreSQL database. In Render, create a Blueprint from this repository and
-provide values for `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and
-`ADMIN_PASSWORD` when prompted. After the deployment succeeds, verify
-`<service-url>/api/v1/health`, then add the verified base URL
-(`<service-url>/api/v1`) under **Live API** above and link its `/docs/` page.
+[`render.yaml`](./render.yaml) defines the existing Oregon web service, its
+Singapore replacement, and the PostgreSQL database. The API must be in the
+database's region to use Render's private network. The Oregon service is kept
+temporarily; switch clients to the Singapore URL above before removing it.
+Provide values for `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and
+`ADMIN_PASSWORD` for the Singapore service. `ADMIN_PASSWORD` must be at least
+12 characters. Verify `<service-url>/api/v1/health` after deployment.
 
 The free web service may sleep after inactivity, so its first request after a
 sleep can take longer while it starts. The free PostgreSQL database has a
